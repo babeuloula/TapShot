@@ -21,7 +21,7 @@ Gradle est fourni par le wrapper (`./gradlew`) : rien d'autre à installer.
 
 ## Activer le service
 
-Au premier lancement, TapShot explique pourquoi il a besoin d'un service d'accessibilité et ouvre les réglages : **Accessibilité → Applications installées → TapShot**, puis activer. L'application passe seule à l'accueil dès que le service tourne.
+Au premier lancement, TapShot explique pourquoi il a besoin d'un service d'accessibilité et ouvre les réglages : **Accessibilité → Applications installées → TapShot**, puis activer. L'application passe seule à la suite dès que le service tourne. Si TapShot est encore soumis à l'optimisation de la batterie, une étape facultative propose de l'en exclure (certains constructeurs arrêtent sinon le service) : elle ouvre la liste d'Android, sans demander de permission, et peut être passée.
 
 Sur Android 13 et plus, une application installée hors d'un store (APK, F-Droid…) est grisée dans ces réglages. L'écran d'activation guide alors : essayer une fois d'activer TapShot (Android affiche « Paramètre restreint »), ouvrir **Infos de l'appli** (bouton de l'écran), menu **⋮** en haut à droite, **Autoriser les paramètres restreints**, confirmer, puis activer le service.
 

@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Écran d'activation (SPEC §4.1) : explications, état du service, et l'étape des paramètres restreints
- * à partir d'Android 13. Robolectric n'a hors ligne que les API 34 et 29 (ADR 0004) : la version 33
+ * à partir d'Android 13, puis l'étape facultative de la batterie. Robolectric n'a hors ligne que les API 34 et 29 (ADR 0004) : la version 33
  * passe par le paramètre `sdkInt`, la version du téléphone par `@Config`.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -104,13 +104,49 @@ class ActivationScreenTest {
         assertTrue(restrictsAccessibilitySettings(Build.VERSION_CODES.TIRAMISU))
     }
 
+    @Test
+    fun `the battery step shows that TapShot is still optimized and lets the user skip it`() {
+        showBatteryStep(exempt = false)
+
+        compose.onNodeWithText("Keep TapShot running (optional)").assertIsDisplayed()
+        compose.onNodeWithText("TapShot is still optimized.").assertIsDisplayed()
+        compose.onNodeWithText("Turn on the TapShot service").assertDoesNotExist()
+        compose.onNodeWithText("Open the battery optimization").performScrollTo().performClick()
+        compose.onNodeWithText("Skip this step").performScrollTo().performClick()
+
+        assertEquals(listOf(ActivationEvent.OpenBatterySettings, ActivationEvent.LeaveBatteryStep), events)
+    }
+
+    @Test
+    fun `the battery step shows that TapShot is no longer optimized and lets the user continue`() {
+        showBatteryStep(exempt = true)
+
+        compose.onNodeWithText("TapShot is no longer optimized.").assertIsDisplayed()
+        compose.onNodeWithText("Skip this step").assertDoesNotExist()
+        compose.onNodeWithText("Open the battery optimization").assertDoesNotExist()
+        compose.onNodeWithText("Continue").performScrollTo().performClick()
+
+        assertEquals(listOf(ActivationEvent.LeaveBatteryStep), events)
+    }
+
+    private fun showBatteryStep(exempt: Boolean) {
+        show(ActivationUiState(ServiceState.RUNNING, ActivationStep.BATTERY, batteryExempt = exempt))
+    }
+
     private fun show(
         state: ServiceState,
         sdkInt: Int = Build.VERSION.SDK_INT,
     ) {
+        show(ActivationUiState(state), sdkInt)
+    }
+
+    private fun show(
+        state: ActivationUiState,
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ) {
         compose.setContent {
             TapShotTheme(dynamicColor = false) {
-                ActivationScreen(ActivationUiState(state), onEvent = { events += it }, sdkInt = sdkInt)
+                ActivationScreen(state, onEvent = { events += it }, sdkInt = sdkInt)
             }
         }
     }

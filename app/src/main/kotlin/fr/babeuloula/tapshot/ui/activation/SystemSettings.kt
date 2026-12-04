@@ -28,3 +28,11 @@ internal fun Context.openAppDetails() {
         data = Uri.fromParts("package", packageName, null)
     }
 }
+
+/**
+ * Ouvre la liste des optimisations de la batterie, où l'utilisateur exclut TapShot lui-même : la
+ * demande directe exigerait la permission `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (SPEC §4.1).
+ */
+internal fun Context.openBatteryOptimizationSettings() {
+    openSystemSettings(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+}

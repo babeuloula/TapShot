@@ -2,12 +2,16 @@ package fr.babeuloula.tapshot
 
 import android.app.Application
 import android.graphics.Color
+import android.os.PowerManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -24,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -53,6 +58,7 @@ class MainActivityTest {
 
     @Test
     fun `guides the first launch through the activation, then moves on by itself once the service runs`() {
+        exemptFromBatteryOptimization()
         composeRule.onNodeWithText("Turn on the TapShot service").assertIsDisplayed()
 
         service.state.value = ServiceState.RUNNING
@@ -61,6 +67,22 @@ class MainActivityTest {
 
         composeRule.onNodeWithText("The gesture is active", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Turn on the TapShot service").assertDoesNotExist()
+    }
+
+    @Test
+    fun `offers to exclude an optimized app from the battery optimization, a step the user can skip`() {
+        service.state.value = ServiceState.RUNNING
+        composeRule.waitUntilExactlyOneExists(hasText("Keep TapShot running (optional)"), TIMEOUT_MS)
+
+        composeRule.onNodeWithText("Skip this step").performScrollTo().performClick()
+
+        composeRule.onNodeWithText("The gesture is active", substring = true).assertIsDisplayed()
+    }
+
+    private fun exemptFromBatteryOptimization() {
+        val application = ApplicationProvider.getApplicationContext<Application>()
+        shadowOf(application.getSystemService(PowerManager::class.java))
+            .setIgnoringBatteryOptimizations(application.packageName, true)
     }
 
     /**
