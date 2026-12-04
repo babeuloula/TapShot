@@ -53,6 +53,7 @@ class ActivationViewModel
         fun onEvent(event: ActivationEvent) {
             when (event) {
                 ActivationEvent.OpenAccessibilitySettings -> effects.trySend(ActivationEffect.OpenAccessibilitySettings)
+                ActivationEvent.OpenAppDetails -> effects.trySend(ActivationEffect.OpenAppDetails)
                 ActivationEvent.Resumed -> refreshServiceState()
             }
         }
@@ -72,6 +73,9 @@ sealed interface ActivationEvent {
     /** Ouvrir les réglages d'accessibilité d'Android. */
     data object OpenAccessibilitySettings : ActivationEvent
 
+    /** Ouvrir la fiche de TapShot dans les réglages, pour autoriser les paramètres restreints. */
+    data object OpenAppDetails : ActivationEvent
+
     /** L'écran revient au premier plan : l'utilisateur revient peut-être des réglages. */
     data object Resumed : ActivationEvent
 }
@@ -80,6 +84,9 @@ sealed interface ActivationEvent {
 sealed interface ActivationEffect {
     /** Ouvrir les réglages d'accessibilité d'Android. */
     data object OpenAccessibilitySettings : ActivationEffect
+
+    /** Ouvrir la fiche de TapShot dans les réglages. */
+    data object OpenAppDetails : ActivationEffect
 
     /** Le service tourne : retour à l'accueil. */
     data object Activated : ActivationEffect
