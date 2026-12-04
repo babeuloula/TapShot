@@ -1,10 +1,27 @@
 package fr.babeuloula.tapshot
 
+import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import fr.babeuloula.tapshot.ui.TapShotApp
+import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 
 /**
- * Point d'entrée de l'interface : l'application n'a qu'une seule activité (SPEC §8).
+ * Point d'entrée de l'interface : l'application n'a qu'une seule activité (SPEC §8), qui affiche
+ * l'interface Compose.
  *
- * Volontairement vide pour le squelette (TS-1) : le thème Material 3 et Compose arrivent avec TS-3.
+ * `enableEdgeToEdge()` dessine l'application sous les barres système (transparentes) et adapte la
+ * couleur de leurs icônes au thème clair ou sombre ; les insets sont gérés côté Compose.
  */
-class MainActivity : ComponentActivity()
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        setContent {
+            TapShotTheme {
+                TapShotApp()
+            }
+        }
+    }
+}
