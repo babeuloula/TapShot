@@ -26,3 +26,4 @@ rootProject.name = "TapShot"
 include(":app")
 include(":data")
 include(":domain")
+include(":architecture-tests")

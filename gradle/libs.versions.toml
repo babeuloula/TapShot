@@ -16,6 +16,7 @@ junitBom = "6.1.3"
 ktlintGradle = "14.2.0"
 ktlint = "1.8.0"
 detekt = "1.23.8"
+konsist = "0.18.1"
 
 [libraries]
 # AndroidX
@@ -38,6 +39,7 @@ junit4 = { module = "junit:junit", version.ref = "junit4" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junitBom" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 robolectric-androidAll = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-androidAll" }
 robolectric-androidAll-q = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-androidAll-q" }

@@ -1,5 +1,7 @@
 # CI (TS-2) : qualité (ktlint, detekt, Android Lint), tests unitaires, build debug et build release non signé,
 # à chaque push sur main et sur chaque PR. À faire évoluer avec le projet : chaque nouveau check y est ajouté.
+# Les tests d'architecture Konsist (module :architecture-tests) et la liste blanche des permissions
+# (checkReleaseManifestPermissions, dans quality) tournent avec la même invocation Gradle.
 # Le nom du job est un check obligatoire du ruleset de main (ADR 0003) : le renommer impose de mettre à jour le ruleset.
 # Dépréciations : relevées dans le journal du build, en avertissements et en commentaire de PR, sans bloquer.
 name: CI

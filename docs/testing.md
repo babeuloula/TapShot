@@ -18,6 +18,7 @@ Prérequis : JDK 17 (`export JAVA_HOME=/opt/homebrew/opt/openjdk@17` sur la mach
 ./gradlew test                                   # tous les tests : modules et conventions build-logic
 ./gradlew test quality assembleDebug             # ce que doit faire passer chaque commit
 ./gradlew :domain:test                           # un seul module JVM
+./gradlew :architecture-tests:test               # règles d'architecture (Konsist)
 ./gradlew :app:testDebugUnitTest                 # tests de :app (variante debug)
 ./gradlew :app:testDebugUnitTest --tests '*MainActivityTest'   # une classe
 python3 -m unittest discover -s scripts           # tests des scripts de la CI (Python, bibliothèque standard)
@@ -30,6 +31,7 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 | Module | Outils |
 |---|---|
 | `:domain` | JUnit Jupiter (JUnit 6) |
+| `:architecture-tests` | JUnit Jupiter + Konsist (lecture des sources de tous les modules, fixtures jamais compilées) |
 | `:data` | JUnit 4 |
 | `:app` | JUnit 4, Robolectric (API 34 par défaut, API 29 par `@Config(sdk = [Build.VERSION_CODES.Q])`), Compose UI Test (`createAndroidComposeRule` v2) |
 | `scripts/` | `unittest` de Python (bibliothèque standard), fichiers `test_*.py` |
@@ -39,6 +41,7 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 
 - **Conventions Gradle** (`build-logic`) : SDK et JVM appliqués, KSP sans kapt et une tâche à la fois, ktlint et detekt bloquants et appliqués d'office, Lint bloquant avec `MissingTranslation` en erreur.
 - **Permissions** (`ManifestPermissionsTest`, `build-logic`) : lecture des `uses-permission` (et `-sdk-23`) d'un manifeste fusionné, protections de services ignorées, tâche qui échoue en nommant chaque permission en trop et qui passe avec la vibration seule ; la convention application branche la vérification sur `quality`. Sur le vrai build, `./gradlew :app:checkReleaseManifestPermissions` vérifie le manifeste fusionné de la release (ajouter `INTERNET` le fait échouer).
+- **Architecture** (`:architecture-tests`, ADR 0006) : `ModuleDependencyTest` applique les règles au vrai code (domaine sans Android ni modules extérieurs, `:data` importé par `:app` seulement depuis `di`) et vérifie que chaque module scanné n'est pas vide ; `ArchitectureRulesTest` prouve que chaque règle détecte ses violations sur des fixtures. Importer `android.util.Log` dans le domaine fait échouer `./gradlew test`.
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
