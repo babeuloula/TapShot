@@ -23,6 +23,12 @@ object ProjectConfig {
     /** Cible alignée sur la dernière API stable. */
     const val TARGET_SDK = 37
 
+    /**
+     * Seules permissions que l'application peut demander (SPEC §0 règle 3, §13) : la vibration du
+     * retour haptique. Toute autre, même ajoutée par une bibliothèque, fait échouer `quality`.
+     */
+    val ALLOWED_PERMISSIONS: List<String> = listOf("android.permission.VIBRATE")
+
     /** Version de JVM minimale requise par AGP 9.5. */
     const val JVM_VERSION = 17
 
