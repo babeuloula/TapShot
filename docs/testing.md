@@ -38,6 +38,7 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 ## 4. Ce qui est testé aujourd'hui
 
 - **Conventions Gradle** (`build-logic`) : SDK et JVM appliqués, KSP sans kapt et une tâche à la fois, ktlint et detekt bloquants et appliqués d'office, Lint bloquant avec `MissingTranslation` en erreur.
+- **Permissions** (`ManifestPermissionsTest`, `build-logic`) : lecture des `uses-permission` (et `-sdk-23`) d'un manifeste fusionné, protections de services ignorées, tâche qui échoue en nommant chaque permission en trop et qui passe avec la vibration seule ; la convention application branche la vérification sur `quality`. Sur le vrai build, `./gradlew :app:checkReleaseManifestPermissions` vérifie le manifeste fusionné de la release (ajouter `INTERNET` le fait échouer).
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.

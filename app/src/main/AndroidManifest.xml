@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Aucune permission déclarée ici : la liste blanche du manifeste fusionné est vérifiée par TS-5 (SPEC §13).
+    Permissions : liste blanche du manifeste fusionné de la release vérifiée par checkReleaseManifestPermissions, lancée par quality (SPEC §13, ADR 0005).
     enableOnBackInvokedCallback : retour prédictif d'Android 13 à 15 (activé d'office à partir d'Android 16).
     localeConfig : langues proposées dans le réglage de langue par application d'Android 13+ (SPEC §9).
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        androidx.core déclare et demande cette permission de signature pour protéger les récepteurs
+        dynamiques non exportés d'avant Android 13 (ContextCompat.registerReceiver). TapShot n'en a pas
+        besoin : seule la vibration est autorisée (SPEC §13, ADR 0005).
+    -->
+    <permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
 
     <application
         android:name=".TapShotApplication"

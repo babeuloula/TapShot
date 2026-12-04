@@ -41,7 +41,7 @@ Règles :
 
 | Plugin | Rôle |
 |---|---|
-| `tapshot.android.application` | AGP application, SDK (`ProjectConfig`), JVM 17, Lint bloquant, qualité |
+| `tapshot.android.application` | AGP application, SDK (`ProjectConfig`), JVM 17, Lint bloquant, qualité, liste blanche des permissions de la release (`checkReleaseManifestPermissions`, ADR 0005) |
 | `tapshot.android.library` | AGP bibliothèque, mêmes réglages |
 | `tapshot.jvm.library` | Kotlin JVM, tests JUnit Platform, qualité |
 | `tapshot.android.hilt` | KSP (une tâche à la fois, ADR 0002) + Hilt et son processeur |
@@ -76,3 +76,11 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 - **Thème** : `TapShotTheme` (`ui/theme/Theme.kt`) fournit couleurs, typographie et formes à `MaterialTheme`. Couleurs dynamiques (Material You) à partir d'Android 12 ; avant, ou quand elles sont désactivées, palette de repli complète générée par Material Theme Builder (`Color.kt`, provisoire jusqu'au design). Clair ou sombre selon le système.
 - **Fenêtre** : `MainActivity` appelle `enableEdgeToEdge()` : l'application se dessine sous les barres système transparentes, les marges (insets) sont appliquées par le `Scaffold`. Le thème de la fenêtre (`Theme.TapShot`) n'est visible qu'avant le premier rendu Compose.
 - **Retour prédictif** : `android:enableOnBackInvokedCallback="true"` dans le manifeste (Android 13 à 15 ; actif d'office ensuite).
+
+## 6. Permissions
+
+TapShot ne demande que `android.permission.VIBRATE` (SPEC §13). La tâche `checkReleaseManifestPermissions`, lancée par `quality`, lit le manifeste fusionné de la release et échoue si une autre permission y est demandée, y compris par une bibliothèque (ADR 0005). Les services protégés par `BIND_ACCESSIBILITY_SERVICE` ou `BIND_QUICK_SETTINGS_TILE` ne demandent rien : ces attributs ne réservent leur liaison qu'au système.
+
+| Permission | Origine | Traitement |
+|---|---|---|
+| `fr.babeuloula.tapshot.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | `androidx.core` (via Compose) | Retirée (`tools:node="remove"`) : aucun récepteur dynamique non exporté avant Android 13 |

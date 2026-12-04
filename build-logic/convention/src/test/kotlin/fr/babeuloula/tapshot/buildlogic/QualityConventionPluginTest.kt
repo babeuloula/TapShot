@@ -70,6 +70,18 @@ class QualityConventionPluginTest {
     }
 
     @Test
+    fun `quality task also checks the release manifest permissions of the application`() {
+        val project = projectWithFakeCatalog()
+        project.pluginManager.apply(AndroidApplicationConventionPlugin::class.java)
+
+        val check = project.tasks.getByName(AndroidApplicationConventionPlugin.PERMISSIONS_CHECK_TASK)
+        val qualityDependencies = project.tasks.getByName("quality").taskDependencies.getDependencies(null)
+
+        assertTrue(check is CheckManifestPermissionsTask)
+        assertTrue(check in qualityDependencies, "$qualityDependencies")
+    }
+
+    @Test
     fun `quality task runs ktlint and detekt on jvm modules`() {
         assertEquals(setOf("ktlintCheck", "detekt"), qualityDependencies(jvmProject()))
     }
