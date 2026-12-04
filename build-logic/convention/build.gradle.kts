@@ -7,11 +7,12 @@ kotlin {
 }
 
 dependencies {
-    // compileOnly : les plugins AGP, Kotlin, KSP, Hilt, ktlint et detekt sont fournis à l'exécution par le build principal.
+    // compileOnly : les plugins AGP, Kotlin, Compose, KSP, Hilt, ktlint et detekt sont fournis à l'exécution par le build principal.
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.hilt.gradlePlugin)
+    compileOnly(libs.compose.gradlePlugin)
     compileOnly(libs.ktlint.gradlePlugin)
     compileOnly(libs.detekt.gradlePlugin)
 
@@ -19,6 +20,7 @@ dependencies {
     testImplementation(libs.kotlin.gradlePlugin)
     testImplementation(libs.ksp.gradlePlugin)
     testImplementation(libs.hilt.gradlePlugin)
+    testImplementation(libs.compose.gradlePlugin)
     testImplementation(libs.ktlint.gradlePlugin)
     testImplementation(libs.detekt.gradlePlugin)
     testImplementation(platform(libs.junit.bom))
@@ -43,6 +45,14 @@ gradlePlugin {
         register("androidHilt") {
             id = libs.plugins.tapshot.android.hilt.get().pluginId
             implementationClass = "fr.babeuloula.tapshot.buildlogic.AndroidHiltConventionPlugin"
+        }
+        register("androidCompose") {
+            id = libs.plugins.tapshot.android.compose.get().pluginId
+            implementationClass = "fr.babeuloula.tapshot.buildlogic.AndroidComposeConventionPlugin"
+        }
+        register("androidRobolectric") {
+            id = libs.plugins.tapshot.android.robolectric.get().pluginId
+            implementationClass = "fr.babeuloula.tapshot.buildlogic.AndroidRobolectricConventionPlugin"
         }
         register("quality") {
             id = libs.plugins.tapshot.quality.get().pluginId
