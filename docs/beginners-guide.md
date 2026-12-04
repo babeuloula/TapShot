@@ -42,7 +42,7 @@ Un fichier unique qui liste toutes les bibliothèques et leurs versions. Les mod
 Un plugin Gradle propre au projet, qui regroupe les réglages communs à plusieurs modules : version d'Android visée, version de Java, outils de qualité. Au lieu de recopier ces réglages dans chaque module, celui-ci applique simplement `tapshot.android.library` (ou `tapshot.android.application`, ou `tapshot.jvm.library`). Pour changer un réglage partout, on le modifie à un seul endroit : `build-logic/.../ProjectConfig.kt`.
 
 ### Manifeste (`AndroidManifest.xml`)
-La carte d'identité de l'application pour Android : son nom, ses écrans (« activités »), ses services et les **permissions** demandées. TapShot ne demande que la vibration : ni Internet, ni téléphone, ni notifications.
+La carte d'identité de l'application pour Android : son nom, ses écrans (« activités »), ses services et les **permissions** demandées. TapShot ne demande que la vibration : ni Internet, ni téléphone, ni notifications. Les bibliothèques ont aussi leur manifeste, fusionné avec le nôtre à la construction : une tâche (`checkReleaseManifestPermissions`, lancée par `./gradlew quality`) vérifie qu'aucune n'ajoute de permission en douce.
 
 ### Ressources (`res/`)
 Tout ce qui n'est pas du code : textes traduits (`strings.xml`), icônes, couleurs, etc. `values/` contient la version par défaut (anglais) et `values-fr/` la traduction française. Android choisit automatiquement selon la langue du téléphone.

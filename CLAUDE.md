@@ -31,7 +31,7 @@ Prérequis : JDK 17 et le SDK Android (`local.properties` contient `sdk.dir`, ce
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 
 ./gradlew test            # tests unitaires de tous les modules + tests des conventions build-logic
-./gradlew quality         # ktlint + detekt + Android Lint sur tous les modules (bloquant)
+./gradlew quality         # ktlint + detekt + Android Lint sur tous les modules + liste blanche des permissions de la release (bloquant)
 ./gradlew ktlintFormat    # corrige automatiquement la mise en forme
 ./gradlew assembleDebug   # APK debug dans app/build/outputs/apk/debug/
 ./gradlew test quality assembleDebug   # ce que doit faire passer chaque commit
@@ -44,6 +44,7 @@ python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés 
 - `:data` : implémentations Android des ports du domaine : capteurs, DataStore, état de l'appareil et de l'écran (`fr.babeuloula.tapshot.data`).
 - `:domain` : Kotlin JVM pur (`fr.babeuloula.tapshot.domain`) : modèles, détection, séquence, calibration, garde-fous, ports, use cases.
 - `build-logic/` (build inclus) : plugins de convention `tapshot.android.application`, `tapshot.android.library`, `tapshot.jvm.library`, `tapshot.android.hilt` (KSP + Hilt), `tapshot.android.compose` (compilateur Compose + BOM, outillage des aperçus en debug seulement) et `tapshot.android.robolectric` (Robolectric hors ligne, jars des API 34 et 29, ADR 0004), ces trois derniers à appliquer après une convention Android, et `tapshot.quality` (ktlint + detekt + tâche `quality`), appliqué d'office par les trois conventions de module (ADR 0001). Les valeurs partagées (SDK, JVM) sont dans `ProjectConfig` : `compileSdk` 37.2 (`COMPILE_SDK_MINOR`, exigé par la BOM Compose), `targetSdk` 37, `minSdk` 29. KSP s'applique par `applyKsp()` : ses tâches passent une à une et hors du cache de build (ADR 0002). Un module applique sa convention et ne déclare que ce qui lui est propre (namespace, dépendances).
+- Permissions : `checkReleaseManifestPermissions` (convention `tapshot.android.application`, `CheckManifestPermissionsTask` de `build-logic`) lit le manifeste fusionné de la release et échoue sur toute permission demandée hors de `ProjectConfig.ALLOWED_PERMISSIONS` (VIBRATE seule) ; `quality` en dépend (ADR 0005). La permission `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` de `androidx.core` est retirée par `tools:node="remove"` dans le manifeste. Rapport : `app/build/reports/permissions/release.txt`.
 - i18n : `values/` (anglais) et `values-fr/`, un fichier par type (`strings.xml`, `plurals.xml`). Un nombre et un mot ne se collent jamais : pluriels par `getQuantityString` / `pluralStringResource`. La langue de l'app se choisit dans le réglage de langue par application d'Android 13+ (`res/xml/locales_config.xml`, `android:localeConfig` du manifeste). Une nouvelle langue `values-xx` s'ajoute aussi dans `locales_config.xml` ; `LocalizationTest` vérifie la parité des clés et la déclaration des langues, en plus de `MissingTranslation` d'Android Lint.
 - Qualité : style ktlint `ktlint_official` (`.editorconfig`), règles detekt ajustées et justifiées dans `config/detekt/detekt.yml` (dont la KDoc obligatoire sur l'API publique, `UndocumentedPublic*`), Android Lint avec `MissingTranslation` en erreur.
 - Versions : `gradle/libs.versions.toml`, sans aucune version en dur ailleurs. Kotlin reste en 2.4.x tant que Hilt ne lit pas les métadonnées 2.5 (ADR 0001).
@@ -72,4 +73,4 @@ python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés 
 8. Ne rien faire qui dépasse le périmètre du ticket et de l'epic en cours.
 
 ## État d'avancement
-- Epic 1 « Squelette & outillage » : TS-1 mergé (PR #1), TS-2 mergé (PR #2), TS-3 mergé (PR #3), TS-4 en cours.
+- Epic 1 « Squelette & outillage » : TS-1 mergé (PR #1), TS-2 mergé (PR #2), TS-3 mergé (PR #3), TS-4 mergé (PR #4), TS-5 en cours.
