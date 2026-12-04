@@ -10,7 +10,7 @@ Application Android (Kotlin + Jetpack Compose) qui prend une capture d'écran qu
 - `docs/beginners-guide.md` : le guide pour les néophytes (Kotlin, Gradle, Android, rôle de chaque dossier).
 - `docs/testing.md` : la stratégie de tests, les outils par module et les commandes.
 - `docs/detection.md` : l'algorithme de détection et ses seuils actuels, avec l'historique de leurs ajustements.
-- `docs/decisions/` : les ADR. Toute décision structurante absente de la spec y est écrite au lieu d'être improvisée en silence ; tout ajustement d'un seuil de détection aussi (SPEC §0.8).
+- `docs/decisions/` : les ADR, listés dans `docs/decisions/README.md` (à compléter à chaque nouvel ADR, modèle `0000-template.md`). Toute décision structurante absente de la spec y est écrite au lieu d'être improvisée en silence ; tout ajustement d'un seuil de détection aussi (SPEC §0.8).
 - `README.md` : présentation, installation, activation, permissions et pourquoi.
 
 ## Règles permanentes (résumé du SPEC §0)
@@ -95,4 +95,5 @@ python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés 
 - Epic 6 « Activation » : TS-20 mergé (PR #19), TS-21 mergé (PR #20), TS-22 mergé (PR #21). Epic 6 terminé.
 - Epic 7 « Calibration & zone de test » : TS-23 mergé (PR #22), TS-24 mergé (PR #23), TS-25 mergé (PR #24). Epic 7 terminé.
 - Epic 8 « Réglages & garde-fous » : TS-26 mergé (PR #25), TS-27 mergé (PR #26), TS-28 mergé (PR #27), TS-29 mergé (PR #28), TS-30 mergé (PR #29), TS-31 mergé (PR #30). Epic 8 terminé.
-- Epic 9 « Tuile réglages rapides » : TS-32 en cours.
+- Epic 9 « Tuile réglages rapides » : TS-32 mergé (PR #31). Epic 9 terminé.
+- Epic 10 « Docs & publication » : TS-33 en cours.

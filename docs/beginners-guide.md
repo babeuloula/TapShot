@@ -54,7 +54,7 @@ Tout ce qui n'est pas du code : textes traduits (`strings.xml`), icônes, couleu
 Un « écran » au sens Android, et le point d'entrée de l'interface. TapShot n'en a qu'une (`MainActivity`) ; les différents écrans sont dessinés en Compose à l'intérieur.
 
 ### Navigation
-Le passage d'un écran à l'autre (activation, accueil…) est géré par **Navigation Compose**. Chaque écran a une « destination » (`ui/navigation/Destinations.kt`) ; le bouton retour d'Android remonte la pile des écrans visités.
+Le passage d'un écran à l'autre (activation, écran principal, calibration, zone de test, à propos) est géré par **Navigation Compose**. Chaque écran a une « destination » (`ui/navigation/Destinations.kt`) ; le bouton retour d'Android remonte la pile des écrans visités.
 
 ### Hilt (injection de dépendances)
 Une classe a souvent besoin d'autres objets pour travailler : une horloge, la source des capteurs… Plutôt que de les créer elle-même, elle les reçoit dans son constructeur. **Hilt** se charge de fabriquer ces objets et de les lui fournir. Avantage : dans un test, on peut lui donner une fausse horloge ou de faux capteurs.
@@ -118,9 +118,16 @@ TapShot/
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml   Carte d'identité de l'application
-│       │   ├── kotlin/               Code Kotlin : TapShotApplication, MainActivity, ui/ (interface Compose : ui/theme/ pour le thème Material 3)
-│       │   └── res/                  Ressources : textes et pluriels (values/ en anglais, values-fr/ en français), thème de la fenêtre (themes.xml), langues proposées (xml/locales_config.xml)
-│       ├── debug/                    Version de développement seulement : l'enregistreur de traces des capteurs (icône « TapShot traces »)
+│       │   ├── kotlin/               Code Kotlin : TapShotApplication, MainActivity et :
+│       │   │   ├── ui/                 L'interface Compose, un dossier par écran : home/ (écran principal et réglages),
+│       │   │   │                       activation/, calibration/, testzone/ (zone de test), about/ (à propos), navigation/
+│       │   │   │                       (le passage d'un écran à l'autre), system/ (ouvrir les réglages d'Android), theme/
+│       │   │   ├── service/            Le service d'accessibilité qui prend la capture, et le mode test
+│       │   │   ├── tile/               La tuile des réglages rapides
+│       │   │   └── di/                 Modules Hilt : l'assemblage de toutes les pièces
+│       │   └── res/                  Ressources : textes et pluriels (values/ en anglais, values-fr/ en français), thème de la fenêtre (themes.xml), langues proposées (xml/locales_config.xml), configuration du service (xml/accessibility_service.xml), icône de la tuile (drawable/)
+│       ├── debug/                    Version de développement seulement : l'enregistreur de traces des capteurs (icône « TapShot traces ») et le rejeu des traces
+│       ├── release/                  Version publiée seulement : les vrais capteurs, sans outil développeur
 │       ├── test/                     Tests unitaires du module (Robolectric pour ce qui touche à Android)
 │       └── testDebug/, testRelease/  Tests propres à chaque version (outils développeur, et leur absence de la version publiée)
 ├── architecture-tests/        Tests d'architecture (Konsist) : vérifient que chaque module n'utilise que ce qu'il a le droit d'utiliser
@@ -141,6 +148,10 @@ TapShot/
 │   └── src/androidTest/              Tests instrumentés : ils tournent sur un émulateur ou un téléphone (vrais capteurs)
 ├── domain/                    Module « domaine » : la détection du geste et les règles métier, en Kotlin pur
 │   ├── src/main/kotlin/…/model/      Les modèles : SensorSample (une mesure d'un capteur), TapCount, DetectionConfig (tous les seuils), Settings…
+│   ├── src/main/kotlin/…/service/    La détection : filtre, taps candidats, séquence, posture, calibration
+│   ├── src/main/kotlin/…/gate/       Les garde-fous : appel, poche, à plat, écran verrouillé
+│   ├── src/main/kotlin/…/port/       Les interfaces que data et app implémentent (capteurs, réglages, état du téléphone…)
+│   ├── src/main/kotlin/…/usecase/    Les cas d'usage, ce que les écrans et le service demandent au domaine
 │   ├── src/testFixtures/kotlin/…/fixtures/  Outils de test partagés : signaux synthétiques (un tap, la marche, la frappe au clavier…) et FixedClock
 │   └── src/test/                     Tests unitaires du domaine
 ├── docs/                      Documentation (ce guide, l'architecture, les tests, les décisions)
