@@ -6,7 +6,7 @@ Application Android qui prend une **capture d'écran quand on tape 2 ou 3 fois a
 
 ## Installer
 
-Télécharger le dernier `tapshot-vX.Y.Z.apk` depuis la [page des releases](https://github.com/babeuloula/TapShot/releases), l'ouvrir sur le téléphone (Android 10 ou plus) et autoriser l'installation depuis cette source, puis activer le service (ci-dessous). Publier une release : [`docs/release.md`](docs/release.md).
+Télécharger le dernier `tapshot-vX.Y.Z.apk` depuis la [page des releases](https://github.com/babeuloula/TapShot/releases), l'ouvrir sur le téléphone (Android 10 ou plus) et autoriser l'installation depuis cette source, puis activer le service (ci-dessous). Publier une release : [`docs/release.md`](docs/release.md). F-Droid : bientôt ([`docs/fdroid.md`](docs/fdroid.md)).
 
 ## Construire
 
