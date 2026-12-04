@@ -4,6 +4,7 @@ import fr.babeuloula.tapshot.MainDispatcherRule
 import fr.babeuloula.tapshot.domain.fixtures.FakeServiceStatusRepository
 import fr.babeuloula.tapshot.domain.fixtures.FakeSettingsRepository
 import fr.babeuloula.tapshot.domain.model.CalibrationResult
+import fr.babeuloula.tapshot.domain.model.GateId
 import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
@@ -11,6 +12,7 @@ import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
 import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
 import fr.babeuloula.tapshot.domain.usecase.SetEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetGateEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
 import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,9 +39,12 @@ class HomeViewModelTest {
             ObserveServiceState(repository),
             RefreshServiceState(repository),
             ObserveSettings(settings),
-            SetEnabled(settings),
-            SetTapCount(settings),
-            SetSensitivity(settings),
+            SettingsUseCases(
+                SetEnabled(settings),
+                SetTapCount(settings),
+                SetSensitivity(settings),
+                SetGateEnabled(settings),
+            ),
         )
     }
 
@@ -106,6 +111,19 @@ class HomeViewModelTest {
 
             assertEquals(Sensitivity(4), settings.settings.value.sensitivity)
             assertEquals(Sensitivity(4), viewModel.uiState.value!!.sensitivity)
+        }
+
+    @Test
+    fun `turns a gate off and on`() =
+        runTest {
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+            viewModel.onEvent(HomeEvent.ChangeGate(GateId.IN_CALL, enabled = false))
+            assertEquals(GateId.entries.toSet() - GateId.IN_CALL, settings.settings.value.enabledGates)
+            assertFalse(GateId.IN_CALL in viewModel.uiState.value!!.enabledGates)
+
+            viewModel.onEvent(HomeEvent.ChangeGate(GateId.IN_CALL, enabled = true))
+            assertEquals(GateId.entries.toSet(), viewModel.uiState.value!!.enabledGates)
         }
 
     @Test

@@ -3,15 +3,13 @@ package fr.babeuloula.tapshot.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.babeuloula.tapshot.domain.model.GateId
 import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
 import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
-import fr.babeuloula.tapshot.domain.usecase.SetEnabled
-import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
-import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -21,8 +19,8 @@ import javax.inject.Inject
 
 /**
  * Écran principal (SPEC §4.2) : dit tout de suite si le geste peut fonctionner, et règle l'essentiel :
- * interrupteur général (le même état que la tuile), nombre de taps, sensibilité, calibration et zone de
- * test.
+ * interrupteur général (le même état que la tuile), nombre de taps, sensibilité, garde-fous, calibration
+ * et zone de test.
  */
 @HiltViewModel
 class HomeViewModel
@@ -31,20 +29,19 @@ class HomeViewModel
         observeServiceState: ObserveServiceState,
         private val refreshServiceState: RefreshServiceState,
         observeSettings: ObserveSettings,
-        private val setEnabled: SetEnabled,
-        private val setTapCount: SetTapCount,
-        private val setSensitivity: SetSensitivity,
+        private val settings: SettingsUseCases,
     ) : ViewModel() {
         /** État de l'écran ; `null` tant que l'état du service et les réglages ne sont pas lus. */
         val uiState: StateFlow<HomeUiState?> =
-            combine(observeServiceState(), observeSettings()) { service, settings ->
+            combine(observeServiceState(), observeSettings()) { service, current ->
                 HomeUiState(
                     serviceState = service,
-                    enabled = settings.enabled,
-                    tapCount = settings.tapCount,
-                    sensitivity = settings.sensitivity,
-                    calibrated = settings.calibration != null,
-                    calibrationOutdated = settings.calibrationOutdated,
+                    enabled = current.enabled,
+                    tapCount = current.tapCount,
+                    sensitivity = current.sensitivity,
+                    enabledGates = current.enabledGates,
+                    calibrated = current.calibration != null,
+                    calibrationOutdated = current.calibrationOutdated,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initialValue = null)
 
@@ -52,9 +49,10 @@ class HomeViewModel
         fun onEvent(event: HomeEvent) {
             when (event) {
                 HomeEvent.Resumed -> refreshServiceState()
-                is HomeEvent.ChangeEnabled -> viewModelScope.launch { setEnabled(event.enabled) }
-                is HomeEvent.SelectTapCount -> viewModelScope.launch { setTapCount(event.tapCount) }
-                is HomeEvent.SelectSensitivity -> viewModelScope.launch { setSensitivity(event.sensitivity) }
+                is HomeEvent.ChangeEnabled -> viewModelScope.launch { settings.setEnabled(event.enabled) }
+                is HomeEvent.SelectTapCount -> viewModelScope.launch { settings.setTapCount(event.tapCount) }
+                is HomeEvent.SelectSensitivity -> viewModelScope.launch { settings.setSensitivity(event.sensitivity) }
+                is HomeEvent.ChangeGate -> viewModelScope.launch { settings.setGateEnabled(event.gate, event.enabled) }
             }
         }
 
@@ -71,6 +69,7 @@ class HomeViewModel
  * @property enabled geste activé ; faux quand il est en pause.
  * @property tapCount nombre de taps du geste.
  * @property sensitivity cran de sensibilité.
+ * @property enabledGates garde-fous activés.
  * @property calibrated vrai quand une calibration est enregistrée.
  * @property calibrationOutdated vrai quand elle a été faite pour l'autre nombre de taps.
  */
@@ -79,6 +78,7 @@ data class HomeUiState(
     val enabled: Boolean = true,
     val tapCount: TapCount = TapCount.DEFAULT,
     val sensitivity: Sensitivity = Sensitivity.DEFAULT,
+    val enabledGates: Set<GateId> = GateId.entries.toSet(),
     val calibrated: Boolean = false,
     val calibrationOutdated: Boolean = false,
 ) {
@@ -138,6 +138,17 @@ sealed interface HomeEvent {
      */
     data class SelectSensitivity(
         val sensitivity: Sensitivity,
+    ) : HomeEvent
+
+    /**
+     * Active ou désactive un garde-fou, appliqué aussitôt par le service (SPEC §3.5).
+     *
+     * @property gate le garde-fou.
+     * @property enabled vrai pour ignorer le geste dans cette situation.
+     */
+    data class ChangeGate(
+        val gate: GateId,
+        val enabled: Boolean,
     ) : HomeEvent
 }
 

@@ -8,12 +8,14 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import fr.babeuloula.tapshot.domain.model.GateId
 import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
@@ -78,7 +80,7 @@ class HomeScreenTest {
     fun `the main switch turns the gesture off and on`() {
         show(HomeUiState(ServiceState.RUNNING, enabled = true))
 
-        compose.onNode(isToggleable()).assertIsOn().performClick()
+        compose.onNode(isToggleable() and hasText("Gesture enabled")).assertIsOn().performClick()
 
         assertEquals(listOf<HomeEvent>(HomeEvent.ChangeEnabled(false)), events)
     }
@@ -87,7 +89,7 @@ class HomeScreenTest {
     fun `the main switch shows a paused gesture`() {
         show(HomeUiState(ServiceState.RUNNING, enabled = false))
 
-        compose.onNode(isToggleable()).assertIsOff().performClick()
+        compose.onNode(isToggleable() and hasText("Gesture enabled")).assertIsOff().performClick()
 
         assertEquals(listOf<HomeEvent>(HomeEvent.ChangeEnabled(true)), events)
     }
@@ -124,6 +126,33 @@ class HomeScreenTest {
         }
 
         assertEquals(emptyList<HomeEvent>(), events)
+    }
+
+    @Test
+    fun `ignores the gesture during a call, unless turned off`() {
+        show(HomeUiState(ServiceState.RUNNING))
+
+        compose.onNodeWithText("Ignore the gesture").performScrollTo().assertIsDisplayed()
+        compose
+            .onNode(isToggleable() and hasText("During a call or while ringing"))
+            .performScrollTo()
+            .assertIsOn()
+            .performClick()
+
+        assertEquals(listOf<HomeEvent>(HomeEvent.ChangeGate(GateId.IN_CALL, enabled = false)), events)
+    }
+
+    @Test
+    fun `a gate turned off can be turned back on`() {
+        show(HomeUiState(ServiceState.RUNNING, enabledGates = emptySet()))
+
+        compose
+            .onNode(isToggleable() and hasText("During a call or while ringing"))
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+
+        assertEquals(listOf<HomeEvent>(HomeEvent.ChangeGate(GateId.IN_CALL, enabled = true)), events)
     }
 
     @Test

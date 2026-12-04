@@ -17,6 +17,11 @@
     <string name="home_sensitivity_low">Less sensitive</string>
     <string name="home_sensitivity_high">More sensitive</string>
     <string name="home_sensitivity_step">Level %1$d of %2$d</string>
+    <string name="home_gates">Ignore the gesture</string>
+    <string name="setting_gate_in_call">During a call or while ringing</string>
+    <string name="setting_gate_pocket">When the phone is in a pocket</string>
+    <string name="setting_gate_flat">When the phone lies flat</string>
+    <string name="setting_gate_lock_screen">When the screen is locked</string>
     <!-- Parcours d'activation (SPEC §4.1). -->
     <string name="activation_title">Turn on the TapShot service</string>
     <string name="activation_why">Android lets an app take a screenshot only through an accessibility service. TapShot needs one, used for nothing else.</string>

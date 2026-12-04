@@ -2,12 +2,10 @@ package fr.babeuloula.tapshot.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -15,11 +13,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,9 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,11 +27,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.babeuloula.tapshot.R
-import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
-import kotlin.math.roundToInt
 
 /** Écran principal relié à son ViewModel ; l'état du service est relu à chaque retour au premier plan. */
 @Composable
@@ -87,6 +75,7 @@ fun HomeScreen(
                 EnabledSwitch(state.enabled) { onEvent(HomeEvent.ChangeEnabled(it)) }
                 TapCountChoice(state.tapCount) { onEvent(HomeEvent.SelectTapCount(it)) }
                 SensitivitySlider(state.sensitivity) { onEvent(HomeEvent.SelectSensitivity(it)) }
+                GatesSection(state.enabledGates) { gate, enabled -> onEvent(HomeEvent.ChangeGate(gate, enabled)) }
                 CalibrationSection(state, navigation.onOpenCalibration)
                 OutlinedButton(onClick = navigation.onOpenTestZone, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.home_try))
@@ -125,73 +114,6 @@ private fun StatusCard(
                 }
             }
         }
-    }
-}
-
-/** Interrupteur général : le même état que la tuile des réglages rapides (SPEC §4.2). */
-@Composable
-private fun EnabledSwitch(
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .toggleable(value = enabled, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(stringResource(R.string.home_enabled), style = MaterialTheme.typography.titleMedium)
-        Switch(checked = enabled, onCheckedChange = null)
-    }
-}
-
-/** Choix 2 taps / 3 taps, en boutons segmentés Material 3. */
-@Composable
-private fun TapCountChoice(
-    selected: TapCount,
-    onSelect: (TapCount) -> Unit,
-) {
-    Text(stringResource(R.string.home_tap_count), style = MaterialTheme.typography.titleMedium)
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        TapCount.entries.forEachIndexed { index, tapCount ->
-            SegmentedButton(
-                selected = tapCount == selected,
-                onClick = { onSelect(tapCount) },
-                shape = SegmentedButtonDefaults.itemShape(index, TapCount.entries.size),
-            ) {
-                Text(pluralStringResource(R.plurals.tap_count, tapCount.taps, tapCount.taps))
-            }
-        }
-    }
-}
-
-/**
- * Curseur de sensibilité à cinq crans (SPEC §3.4) : vers la droite, plus sensible (seuil plus bas,
- * ADR 0008). Seul un changement de cran est transmis, pas chaque position du doigt.
- */
-@Composable
-private fun SensitivitySlider(
-    sensitivity: Sensitivity,
-    onSelect: (Sensitivity) -> Unit,
-) {
-    val description =
-        stringResource(R.string.home_sensitivity_step, sensitivity.step + 1, Sensitivity.MAX_STEP + 1)
-    Text(stringResource(R.string.home_sensitivity), style = MaterialTheme.typography.titleMedium)
-    Slider(
-        value = sensitivity.step.toFloat(),
-        onValueChange = { value ->
-            val step = value.roundToInt()
-            if (step != sensitivity.step) onSelect(Sensitivity(step))
-        },
-        valueRange = Sensitivity.MIN_STEP.toFloat()..Sensitivity.MAX_STEP.toFloat(),
-        steps = Sensitivity.MAX_STEP - Sensitivity.MIN_STEP - 1,
-        modifier = Modifier.semantics { stateDescription = description },
-    )
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(R.string.home_sensitivity_low), style = MaterialTheme.typography.bodySmall)
-        Text(stringResource(R.string.home_sensitivity_high), style = MaterialTheme.typography.bodySmall)
     }
 }
 
