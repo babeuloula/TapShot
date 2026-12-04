@@ -159,6 +159,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 | Use case | Rôle |
 |---|---|
 | `CompleteOnboarding` | Note que l'activation a abouti une fois (`onboarding_done`) |
+| `ObserveTileState`, `ToggleEnabled` | État de la tuile des réglages rapides (service puis interrupteur général) et bascule du geste (ADR 0025) |
 | `UnavailableGates` | Garde-fous indisponibles faute d'un capteur requis (`GestureGate.requiredSensors`), pour les réglages |
 | `HoldTestMode` | Occupe le mode test le temps d'une coroutine, le rend à son annulation (ADR 0023) |
 | `TryGesture` | Détection de la zone de test avec les réglages et garde-fous actuels, sans réponse ; signal Z filtré sur demande (ADR 0024) |

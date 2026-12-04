@@ -104,4 +104,8 @@
     <string name="about_language_choose">Choose the language of TapShot</string>
     <string name="about_language_system">TapShot follows the language of the phone.</string>
     <string name="about_developer_tools">Developer tools</string>
+    <!-- Tuile des réglages rapides (SPEC §4, point 5). -->
+    <string name="tile_active">Gesture on</string>
+    <string name="tile_paused">Paused</string>
+    <string name="tile_unavailable">Service off</string>
 </resources>

@@ -96,4 +96,7 @@
     <string name="about_language_choose">Choisir la langue de TapShot</string>
     <string name="about_language_system">TapShot suit la langue du téléphone.</string>
     <string name="about_developer_tools">Outils développeur</string>
+    <string name="tile_active">Geste actif</string>
+    <string name="tile_paused">En pause</string>
+    <string name="tile_unavailable">Service désactivé</string>
 </resources>
