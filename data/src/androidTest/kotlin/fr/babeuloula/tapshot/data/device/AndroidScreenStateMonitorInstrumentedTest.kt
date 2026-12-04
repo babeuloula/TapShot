@@ -52,8 +52,15 @@ class AndroidScreenStateMonitorInstrumentedTest {
 
             shell("input keyevent KEYCODE_SLEEP")
             assertTrue("Screen off not seen: $states", eventually { states.lastOrNull() == false })
-            shell("input keyevent KEYCODE_WAKEUP")
-            assertTrue("Screen on not seen: $states", eventually { states.lastOrNull() == true })
+            // Un réveil envoyé pendant la mise en veille de l'affichage peut être perdu par l'émulateur :
+            // on attend la veille complète, puis on renvoie le réveil tant que l'écran ne s'allume pas.
+            assertTrue(eventually { !powerManager.isInteractive })
+            val woken =
+                (1..WAKE_ATTEMPTS).any {
+                    shell("input keyevent KEYCODE_WAKEUP")
+                    eventually { states.lastOrNull() == true }
+                }
+            assertTrue("Screen on not seen: $states", woken)
             job.cancel()
 
             assertEquals(listOf(true, false, true), states.toList())
@@ -76,5 +83,8 @@ class AndroidScreenStateMonitorInstrumentedTest {
     private companion object {
         const val TIMEOUT_MS = 5_000L
         const val POLL_MS = 100L
+
+        /** Réveils envoyés au plus avant de conclure que l'écran ne se rallume pas. */
+        const val WAKE_ATTEMPTS = 3
     }
 }
