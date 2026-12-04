@@ -22,6 +22,7 @@
     <string name="setting_gate_pocket">When the phone is in a pocket</string>
     <string name="setting_gate_flat">When the phone lies flat</string>
     <string name="setting_gate_lock_screen">When the screen is locked</string>
+    <string name="setting_gate_unavailable">Unavailable on this device: it has no proximity sensor.</string>
     <!-- Parcours d'activation (SPEC §4.1). -->
     <string name="activation_title">Turn on the TapShot service</string>
     <string name="activation_why">Android lets an app take a screenshot only through an accessibility service. TapShot needs one, used for nothing else.</string>

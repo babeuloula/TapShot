@@ -75,7 +75,9 @@ fun HomeScreen(
                 EnabledSwitch(state.enabled) { onEvent(HomeEvent.ChangeEnabled(it)) }
                 TapCountChoice(state.tapCount) { onEvent(HomeEvent.SelectTapCount(it)) }
                 SensitivitySlider(state.sensitivity) { onEvent(HomeEvent.SelectSensitivity(it)) }
-                GatesSection(state.enabledGates) { gate, enabled -> onEvent(HomeEvent.ChangeGate(gate, enabled)) }
+                GatesSection(state.enabledGates, state.unavailableGates) { gate, enabled ->
+                    onEvent(HomeEvent.ChangeGate(gate, enabled))
+                }
                 CalibrationSection(state, navigation.onOpenCalibration)
                 OutlinedButton(onClick = navigation.onOpenTestZone, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.home_try))

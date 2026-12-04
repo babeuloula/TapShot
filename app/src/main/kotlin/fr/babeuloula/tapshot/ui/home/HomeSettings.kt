@@ -1,6 +1,7 @@
 package fr.babeuloula.tapshot.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
@@ -40,21 +41,29 @@ internal fun EnabledSwitch(
 
 /**
  * Garde-fous (SPEC §3.5) : chaque situation où le geste est ignoré, activable ou non, appliquée
- * aussitôt par le service.
+ * aussitôt par le service. Un garde-fou indisponible faute de capteur est grisé, éteint, et le dit.
  */
 @Composable
 internal fun GatesSection(
     enabledGates: Set<GateId>,
+    unavailableGates: Set<GateId>,
     onChange: (GateId, Boolean) -> Unit,
 ) {
     Text(stringResource(R.string.home_gates), style = MaterialTheme.typography.titleMedium)
     SETTING_GATES.forEach { gate ->
-        SettingSwitch(stringResource(gate.settingLabel), gate in enabledGates, { onChange(gate, it) })
+        val available = gate !in unavailableGates
+        SettingSwitch(
+            label = stringResource(gate.settingLabel),
+            checked = available && gate in enabledGates,
+            onChange = { onChange(gate, it) },
+            supporting = if (available) null else stringResource(R.string.setting_gate_unavailable),
+            enabled = available,
+        )
     }
 }
 
 /** Garde-fous réglables depuis l'écran principal, dans l'ordre affiché. */
-private val SETTING_GATES = listOf(GateId.IN_CALL)
+private val SETTING_GATES = listOf(GateId.IN_CALL, GateId.POCKET, GateId.FLAT)
 
 /** Libellé de chaque garde-fou dans les réglages, sous « Ignorer le geste ». */
 private val GateId.settingLabel: Int
@@ -66,24 +75,34 @@ private val GateId.settingLabel: Int
             GateId.LOCK_SCREEN -> R.string.setting_gate_lock_screen
         }
 
-/** Ligne de réglage entière cliquable, avec son interrupteur (rôle `Switch` pour TalkBack). */
+/**
+ * Ligne de réglage entière cliquable, avec son interrupteur (rôle `Switch` pour TalkBack) et, si
+ * besoin, une ligne d'explication ; [enabled] faux la grise.
+ */
 @Composable
 private fun SettingSwitch(
     label: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
+    supporting: String? = null,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(label, style = style, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, style = style)
+            supporting?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

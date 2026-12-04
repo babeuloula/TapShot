@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -153,6 +154,38 @@ class HomeScreenTest {
             .performClick()
 
         assertEquals(listOf<HomeEvent>(HomeEvent.ChangeGate(GateId.IN_CALL, enabled = true)), events)
+    }
+
+    @Test
+    fun `ignores the gesture in a pocket or lying flat, unless turned off`() {
+        show(HomeUiState(ServiceState.RUNNING))
+
+        mapOf(
+            "When the phone is in a pocket" to GateId.POCKET,
+            "When the phone lies flat" to GateId.FLAT,
+        ).forEach { (label, gate) ->
+            compose
+                .onNode(isToggleable() and hasText(label))
+                .performScrollTo()
+                .assertIsOn()
+                .performClick()
+            assertEquals(HomeEvent.ChangeGate(gate, enabled = false), events.last())
+        }
+    }
+
+    @Test
+    fun `a gate without its sensor is greyed out, off, and says why`() {
+        show(HomeUiState(ServiceState.RUNNING, unavailableGates = setOf(GateId.POCKET)))
+
+        compose
+            .onNode(isToggleable() and hasText("When the phone is in a pocket"))
+            .performScrollTo()
+            .assertIsOff()
+            .assertIsNotEnabled()
+            .performClick()
+        compose.onNodeWithText("Unavailable on this device", substring = true).assertIsDisplayed()
+
+        assertEquals(emptyList<HomeEvent>(), events)
     }
 
     @Test

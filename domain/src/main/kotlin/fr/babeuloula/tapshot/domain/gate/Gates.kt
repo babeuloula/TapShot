@@ -1,6 +1,7 @@
 package fr.babeuloula.tapshot.domain.gate
 
 import fr.babeuloula.tapshot.domain.model.GateId
+import fr.babeuloula.tapshot.domain.model.SensorType
 
 /** Ignore le geste pendant un appel ou une sonnerie (SPEC §3.5, §16). */
 class InCallGate : GestureGate {
@@ -16,12 +17,15 @@ class InCallGate : GestureGate {
 class PocketGate : GestureGate {
     override val id: GateId = GateId.POCKET
 
+    override val requiredSensors: Set<SensorType> = setOf(SensorType.PROXIMITY)
+
     override fun blocks(context: GateContext): Boolean = context.posture.proximityNear == true
 }
 
 /**
  * Ignore le geste quand le téléphone est posé à plat et immobile : on tape sur la table, pas sur
- * le téléphone (SPEC §3.5).
+ * le téléphone (SPEC §3.5). Toujours disponible : sans gyroscope, l'immobilité se lit sur
+ * l'accéléromètre seul (ADR 0014).
  */
 class FlatGate : GestureGate {
     override val id: GateId = GateId.FLAT

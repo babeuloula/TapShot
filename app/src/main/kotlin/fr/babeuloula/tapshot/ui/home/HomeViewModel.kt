@@ -10,6 +10,7 @@ import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
 import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
+import fr.babeuloula.tapshot.domain.usecase.UnavailableGates
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -30,7 +31,10 @@ class HomeViewModel
         private val refreshServiceState: RefreshServiceState,
         observeSettings: ObserveSettings,
         private val settings: SettingsUseCases,
+        unavailableGates: UnavailableGates,
     ) : ViewModel() {
+        private val unavailable = unavailableGates()
+
         /** État de l'écran ; `null` tant que l'état du service et les réglages ne sont pas lus. */
         val uiState: StateFlow<HomeUiState?> =
             combine(observeServiceState(), observeSettings()) { service, current ->
@@ -40,6 +44,7 @@ class HomeViewModel
                     tapCount = current.tapCount,
                     sensitivity = current.sensitivity,
                     enabledGates = current.enabledGates,
+                    unavailableGates = unavailable,
                     calibrated = current.calibration != null,
                     calibrationOutdated = current.calibrationOutdated,
                 )
@@ -70,6 +75,7 @@ class HomeViewModel
  * @property tapCount nombre de taps du geste.
  * @property sensitivity cran de sensibilité.
  * @property enabledGates garde-fous activés.
+ * @property unavailableGates garde-fous indisponibles sur cet appareil, faute de capteur.
  * @property calibrated vrai quand une calibration est enregistrée.
  * @property calibrationOutdated vrai quand elle a été faite pour l'autre nombre de taps.
  */
@@ -79,6 +85,7 @@ data class HomeUiState(
     val tapCount: TapCount = TapCount.DEFAULT,
     val sensitivity: Sensitivity = Sensitivity.DEFAULT,
     val enabledGates: Set<GateId> = GateId.entries.toSet(),
+    val unavailableGates: Set<GateId> = emptySet(),
     val calibrated: Boolean = false,
     val calibrationOutdated: Boolean = false,
 ) {
