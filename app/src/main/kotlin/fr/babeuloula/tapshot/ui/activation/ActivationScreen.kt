@@ -30,6 +30,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.babeuloula.tapshot.R
 import fr.babeuloula.tapshot.domain.model.ServiceState
+import fr.babeuloula.tapshot.ui.system.openAppDetails
+import fr.babeuloula.tapshot.ui.system.openBatteryOptimizationSettings
+import fr.babeuloula.tapshot.ui.system.openSystemSettings
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 
 /**

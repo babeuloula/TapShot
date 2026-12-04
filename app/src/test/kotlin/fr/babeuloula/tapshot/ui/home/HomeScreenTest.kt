@@ -41,6 +41,7 @@ class HomeScreenTest {
             onOpenActivation = { opened += "activation" },
             onOpenCalibration = { opened += "calibration" },
             onOpenTestZone = { opened += "test zone" },
+            onOpenAbout = { opened += "about" },
         )
 
     @Test
@@ -236,6 +237,15 @@ class HomeScreenTest {
         compose.onNodeWithText("Try the gesture").performScrollTo().performClick()
 
         assertEquals(listOf("test zone"), opened)
+    }
+
+    @Test
+    fun `opens about and privacy`() {
+        show(HomeUiState(ServiceState.RUNNING))
+
+        compose.onNodeWithText("About and privacy").performScrollTo().performClick()
+
+        assertEquals(listOf("about"), opened)
     }
 
     @Test

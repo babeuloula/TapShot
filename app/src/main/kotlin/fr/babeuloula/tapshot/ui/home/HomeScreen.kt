@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -82,6 +83,9 @@ fun HomeScreen(
                 CalibrationSection(state, navigation.onOpenCalibration)
                 OutlinedButton(onClick = navigation.onOpenTestZone, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.home_try))
+                }
+                TextButton(onClick = navigation.onOpenAbout, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_about))
                 }
             }
         }

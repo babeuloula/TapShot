@@ -1,4 +1,4 @@
-package fr.babeuloula.tapshot.ui.activation
+package fr.babeuloula.tapshot.ui.system
 
 import android.app.Application
 import android.content.Intent
@@ -59,5 +59,32 @@ class SystemSettingsTest {
         application.openAppDetails()
 
         assertEquals(Settings.ACTION_SETTINGS, shadowOf(application).nextStartedActivity.action)
+    }
+
+    @Test
+    fun `opens the language of TapShot`() {
+        application.openAppLocaleSettings()
+
+        val intent = shadowOf(application).nextStartedActivity
+        assertEquals(Settings.ACTION_APP_LOCALE_SETTINGS, intent.action)
+        assertEquals(Uri.fromParts("package", application.packageName, null), intent.data)
+    }
+
+    @Test
+    fun `opens a web page in the browser`() {
+        application.openWebPage("https://github.com/babeuloula/TapShot")
+
+        val intent = shadowOf(application).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, intent.action)
+        assertEquals(Uri.parse("https://github.com/babeuloula/TapShot"), intent.data)
+    }
+
+    @Test
+    fun `does nothing without a browser`() {
+        shadowOf(application).checkActivities(true)
+
+        application.openWebPage("https://github.com/babeuloula/TapShot")
+
+        assertNull(shadowOf(application).nextStartedActivity)
     }
 }

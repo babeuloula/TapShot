@@ -11,5 +11,5 @@ import fr.babeuloula.tapshot.DeveloperOptions
 @InstallIn(SingletonComponent::class)
 object DeveloperOptionsModule {
     @Provides
-    fun provideDeveloperOptions(): DeveloperOptions = DeveloperOptions(signalGraph = false)
+    fun provideDeveloperOptions(): DeveloperOptions = DeveloperOptions(signalGraph = false, developerTools = null)
 }

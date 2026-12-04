@@ -85,4 +85,23 @@
     <string name="gate_pocket">the phone is in a pocket</string>
     <string name="gate_flat">the phone lies flat</string>
     <string name="gate_lock_screen">the screen is locked</string>
+    <!-- À propos et confidentialité (SPEC §4.2, §13). -->
+    <string name="home_about">About and privacy</string>
+    <string name="about_title">About and privacy</string>
+    <string name="about_version">TapShot %1$s</string>
+    <string name="about_license">Free software under the Apache 2.0 license.</string>
+    <string name="about_source_code">See the source code</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy_network">TapShot has no Internet access: nothing leaves your phone.</string>
+    <string name="about_privacy_screen">The accessibility service never reads your screen and receives no accessibility event: it only asks Android for the screenshot.</string>
+    <string name="about_privacy_screenshots">Screenshots are saved by Android in its usual folder; TapShot never opens them.</string>
+    <string name="about_privacy_settings">Your settings and your calibration stay on the phone.</string>
+    <string name="about_permissions_title">What TapShot uses, and why</string>
+    <string name="about_permission_vibrate">Vibration: to vibrate when the gesture is recognized. It is the only permission TapShot asks for.</string>
+    <string name="about_permission_accessibility">Accessibility service, turned on by you: the only way for an app to take a screenshot. You can turn it off at any time.</string>
+    <string name="about_permission_sensors">Accelerometer, gyroscope and proximity sensor: no permission needed. They are listened to only while the screen is on and the gesture is enabled.</string>
+    <string name="about_language_title">Language</string>
+    <string name="about_language_choose">Choose the language of TapShot</string>
+    <string name="about_language_system">TapShot follows the language of the phone.</string>
+    <string name="about_developer_tools">Developer tools</string>
 </resources>

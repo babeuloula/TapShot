@@ -78,4 +78,22 @@
     <string name="gate_pocket">le téléphone est dans une poche</string>
     <string name="gate_flat">le téléphone est posé à plat</string>
     <string name="gate_lock_screen">l\'écran est verrouillé</string>
+    <string name="home_about">À propos et confidentialité</string>
+    <string name="about_title">À propos et confidentialité</string>
+    <string name="about_version">TapShot %1$s</string>
+    <string name="about_license">Logiciel libre sous licence Apache 2.0.</string>
+    <string name="about_source_code">Voir le code source</string>
+    <string name="about_privacy_title">Confidentialité</string>
+    <string name="about_privacy_network">TapShot n\'a pas accès à Internet : rien ne sort de votre téléphone.</string>
+    <string name="about_privacy_screen">Le service d\'accessibilité ne lit jamais votre écran et ne reçoit aucun événement d\'accessibilité : il demande seulement la capture à Android.</string>
+    <string name="about_privacy_screenshots">Les captures sont enregistrées par Android dans son dossier habituel ; TapShot ne les ouvre jamais.</string>
+    <string name="about_privacy_settings">Vos réglages et votre calibration restent sur le téléphone.</string>
+    <string name="about_permissions_title">Ce que TapShot utilise, et pourquoi</string>
+    <string name="about_permission_vibrate">Vibration : pour vibrer quand le geste est reconnu. C\'est la seule permission que TapShot demande.</string>
+    <string name="about_permission_accessibility">Service d\'accessibilité, activé par vous : la seule façon pour une application de prendre une capture d\'écran. Vous pouvez le désactiver à tout moment.</string>
+    <string name="about_permission_sensors">Accéléromètre, gyroscope et capteur de proximité : aucune permission nécessaire. Ils ne sont écoutés que lorsque l\'écran est allumé et le geste activé.</string>
+    <string name="about_language_title">Langue</string>
+    <string name="about_language_choose">Choisir la langue de TapShot</string>
+    <string name="about_language_system">TapShot suit la langue du téléphone.</string>
+    <string name="about_developer_tools">Outils développeur</string>
 </resources>

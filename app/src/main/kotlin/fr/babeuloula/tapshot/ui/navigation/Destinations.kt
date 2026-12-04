@@ -17,3 +17,7 @@ data object CalibrationDestination
 /** Zone de test du geste (SPEC §4.5). */
 @Serializable
 data object TestZoneDestination
+
+/** « À propos et confidentialité » (SPEC §4.2, §13). */
+@Serializable
+data object AboutDestination
