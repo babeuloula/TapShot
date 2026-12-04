@@ -68,6 +68,9 @@ Une seule commande lance les trois : `./gradlew quality`.
 ### Tests unitaires
 Du code qui vérifie automatiquement que le code fonctionne. Ils se trouvent dans `src/test/` et se lancent avec `./gradlew test`, sans téléphone ni émulateur. Le détail est dans [`docs/testing.md`](testing.md).
 
+### CI (intégration continue)
+À chaque envoi de code sur GitHub, des serveurs de GitHub (**GitHub Actions**) construisent le projet et lancent les tests et les contrôles de qualité. Si quelque chose casse, la PR le signale en rouge, et GitHub refuse de la fusionner dans `main` tant que la CI n'est pas verte. Le résumé du run liste les tests passés et échoués ; les rapports détaillés se téléchargent dans l'artefact `reports`.
+
 ### PR (Pull Request)
 Une proposition de modification sur GitHub, vérifiée par la CI avant d'être fusionnée dans la branche principale `main`.
 
@@ -75,6 +78,9 @@ Une proposition de modification sur GitHub, vérifiée par la CI avant d'être f
 
 ```
 TapShot/
+├── .github/
+│   ├── workflows/ci.yml       Configuration de la CI GitHub Actions
+│   └── ci/                    Script d'init Gradle propre à la CI (avertissements Kotlin toujours affichés)
 ├── app/                       Module « application » : ce qui s'installe sur le téléphone
 │   ├── build.gradle.kts       Sa configuration Gradle (identifiant, dépendances)
 │   └── src/
@@ -91,6 +97,7 @@ TapShot/
 ├── data/                      Module « données » : capteurs, réglages enregistrés, état du téléphone
 ├── domain/                    Module « domaine » : la détection du geste et les règles métier, en Kotlin pur
 ├── docs/                      Documentation (ce guide, l'architecture, les tests, les décisions)
+├── scripts/                   Outils de la CI hors Gradle (rapport des dépréciations), en Python, avec leurs tests
 ├── gradle/
 │   ├── libs.versions.toml     Version catalog : toutes les bibliothèques et versions
 │   └── wrapper/               Fichiers du Gradle Wrapper (ne pas modifier à la main)

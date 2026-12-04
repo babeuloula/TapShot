@@ -20,9 +20,10 @@ Prérequis : JDK 17 (`export JAVA_HOME=/opt/homebrew/opt/openjdk@17` sur la mach
 ./gradlew :domain:test                           # un seul module JVM
 ./gradlew :app:testDebugUnitTest                 # tests de :app (variante debug)
 ./gradlew :app:testDebugUnitTest --tests '*MainActivityTest'   # une classe
+python3 -m unittest discover -s scripts           # tests des scripts de la CI (Python, bibliothèque standard)
 ```
 
-Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et `<module>/build/test-results/` (XML JUnit).
+Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et `<module>/build/test-results/` (XML JUnit). En CI, le résumé JUnit s'affiche dans le run et l'artefact `reports` (7 jours) contient le journal du build et tous les rapports (tests, ktlint, detekt, Lint).
 
 ## 3. Outils par module
 
@@ -30,9 +31,11 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 |---|---|
 | `:domain` | JUnit Jupiter (JUnit 6) |
 | `:data`, `:app` | JUnit 4 |
+| `scripts/` | `unittest` de Python (bibliothèque standard), fichiers `test_*.py` |
 | `build-logic` | JUnit Jupiter + `ProjectBuilder` de Gradle (un projet de test par convention, catalogue `libs` simulé par `FakeVersionCatalogs`) |
 
 ## 4. Ce qui est testé aujourd'hui
 
 - **Conventions Gradle** (`build-logic`) : SDK et JVM appliqués, KSP sans kapt et une tâche à la fois, ktlint et detekt bloquants et appliqués d'office, Lint bloquant avec `MissingTranslation` en erreur.
+- **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `MainActivity` est une `ComponentActivity` et `TapShotApplication` la racine Hilt.

@@ -35,6 +35,8 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ./gradlew ktlintFormat    # corrige automatiquement la mise en forme
 ./gradlew assembleDebug   # APK debug dans app/build/outputs/apk/debug/
 ./gradlew test quality assembleDebug   # ce que doit faire passer chaque commit
+./gradlew test quality assembleDebug assembleRelease   # ce que lance la CI (release non signé, minifié par R8)
+python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés aussi par la CI
 ```
 
 ## Structure
@@ -44,7 +46,8 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 - `build-logic/` (build inclus) : plugins de convention `tapshot.android.application`, `tapshot.android.library`, `tapshot.jvm.library`, `tapshot.android.hilt` (KSP + Hilt, à appliquer après une convention Android) et `tapshot.quality` (ktlint + detekt + tâche `quality`), appliqué d'office par les trois conventions de module (ADR 0001). Les valeurs partagées (SDK, JVM) sont dans `ProjectConfig`. KSP s'applique par `applyKsp()` : ses tâches passent une à une et hors du cache de build (ADR 0002). Un module applique sa convention et ne déclare que ce qui lui est propre (namespace, dépendances).
 - Qualité : style ktlint `ktlint_official` (`.editorconfig`), règles detekt ajustées et justifiées dans `config/detekt/detekt.yml` (dont la KDoc obligatoire sur l'API publique, `UndocumentedPublic*`), Android Lint avec `MissingTranslation` en erreur.
 - Versions : `gradle/libs.versions.toml`, sans aucune version en dur ailleurs. Kotlin reste en 2.4.x tant que Hilt ne lit pas les métadonnées 2.5 (ADR 0001).
-- CI : `.github/workflows/ci.yml`, job « Quality, unit tests and debug build » (`./gradlew test quality assembleDebug`), check obligatoire du ruleset « main: CI required » de `main` (pas de suppression ni de force push, contournement admin possible) : le renommer impose de mettre à jour le ruleset.
+- CI : `.github/workflows/ci.yml` (ADR 0003), un seul job « Quality, unit tests and debug build » : tests des scripts Python, puis `./gradlew test quality assembleDebug assembleRelease --continue` ; cache Gradle écrit par `main` seulement ; résumé JUnit et artefact `reports` (journal, rapports de tests, ktlint, detekt, Lint) gardé 7 jours. Les dépréciations ne bloquent pas : `scripts/deprecation_report.py` (compilation Kotlin hors cache par `.github/ci/kotlin-warnings.init.gradle.kts`) les relève en avertissements et en un commentaire de PR mis à jour à chaque push. Ce job est un check obligatoire du ruleset « main: CI required » de `main` (pas de suppression ni de force push, contournement admin possible) : le renommer impose de mettre à jour le ruleset.
+- `scripts/` : outils de la CI hors Gradle, en Python de la bibliothèque standard, chacun avec ses tests (`test_*.py`) : `deprecation_report.py`.
 
 ## Tests
 - `:domain` : JUnit Jupiter (JUnit 6).
@@ -65,4 +68,4 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 8. Ne rien faire qui dépasse le périmètre du ticket et de l'epic en cours.
 
 ## État d'avancement
-- Epic 1 « Squelette & outillage » : TS-1 en cours.
+- Epic 1 « Squelette & outillage » : TS-1 mergé (PR #1), TS-2 en cours.
