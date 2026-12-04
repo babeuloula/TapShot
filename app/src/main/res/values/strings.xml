@@ -13,6 +13,10 @@
     <string name="gesture_paused">The gesture is paused: turn it on to take screenshots by tapping the back.</string>
     <string name="home_enabled">Gesture enabled</string>
     <string name="home_tap_count">Number of taps</string>
+    <string name="home_sensitivity">Sensitivity</string>
+    <string name="home_sensitivity_low">Less sensitive</string>
+    <string name="home_sensitivity_high">More sensitive</string>
+    <string name="home_sensitivity_step">Level %1$d of %2$d</string>
     <!-- Parcours d'activation (SPEC §4.1). -->
     <string name="activation_title">Turn on the TapShot service</string>
     <string name="activation_why">Android lets an app take a screenshot only through an accessibility service. TapShot needs one, used for nothing else.</string>

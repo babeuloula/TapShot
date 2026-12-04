@@ -100,7 +100,7 @@ class MainActivityTest {
         assertTrue(runBlocking { testMode.isActive().first() })
 
         composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        composeRule.onNodeWithText("The gesture is active", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("The gesture is active", substring = true).performScrollTo().assertIsDisplayed()
         assertFalse(runBlocking { testMode.isActive().first() })
     }
 

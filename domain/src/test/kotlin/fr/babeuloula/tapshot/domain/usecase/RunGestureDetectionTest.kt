@@ -17,6 +17,7 @@ import fr.babeuloula.tapshot.domain.model.GateId
 import fr.babeuloula.tapshot.domain.model.GestureEvent
 import fr.babeuloula.tapshot.domain.model.GestureEvent.GestureBlocked
 import fr.babeuloula.tapshot.domain.model.GestureEvent.GestureDetected
+import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.Settings
 import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.domain.service.GestureResponse
@@ -195,6 +196,23 @@ class RunGestureDetectionTest {
                 awaitGesture()
 
                 assertEquals(2, action.count)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `follows a change of sensitivity while running`() =
+        runTest {
+            settings.update { it.copy(sensitivity = Sensitivity(0)) }
+
+            detection().test {
+                // Geste moyen : trop faible pour le cran le moins sensible.
+                sensors.send(aGesture(count = 2, amplitude = 3.3f).samples())
+                settings.update { it.copy(sensitivity = Sensitivity(4)) }
+                sensors.send(aGesture(count = 2, amplitude = 3.3f).samples(originNanos = 10_000_000_000L))
+                awaitGesture()
+
+                assertEquals(1, action.count)
                 cancelAndIgnoreRemainingEvents()
             }
         }

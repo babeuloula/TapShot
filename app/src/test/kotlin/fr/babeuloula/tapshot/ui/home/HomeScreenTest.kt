@@ -1,14 +1,20 @@
 package fr.babeuloula.tapshot.ui.home
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
@@ -25,6 +31,7 @@ class HomeScreenTest {
     val compose = createComposeRule()
 
     private val events = mutableListOf<HomeEvent>()
+    private val slider = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
     private val opened = mutableListOf<String>()
     private val navigation =
         HomeNavigation(
@@ -96,10 +103,34 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `the sensitivity slider has five levels, more sensitive to the right`() {
+        show(HomeUiState(ServiceState.RUNNING, sensitivity = Sensitivity(1)))
+
+        val node = compose.onNode(slider)
+        node.performScrollTo().assert(hasStateDescription("Level 2 of 5"))
+        compose.onNodeWithText("More sensitive").performScrollTo().assertIsDisplayed()
+
+        node.performSemanticsAction(SemanticsActions.SetProgress) { it(4f) }
+
+        assertEquals(listOf<HomeEvent>(HomeEvent.SelectSensitivity(Sensitivity(4))), events)
+    }
+
+    @Test
+    fun `moving within the same level sends nothing`() {
+        show(HomeUiState(ServiceState.RUNNING, sensitivity = Sensitivity(2)))
+
+        compose.onNode(slider).performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
+            it(2.2f)
+        }
+
+        assertEquals(emptyList<HomeEvent>(), events)
+    }
+
+    @Test
     fun `offers to calibrate a gesture not calibrated yet`() {
         show(HomeUiState(ServiceState.RUNNING))
 
-        compose.onNodeWithText("not calibrated yet", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("not calibrated yet", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Calibrate the gesture").performScrollTo().performClick()
 
         assertEquals(listOf("calibration"), opened)
