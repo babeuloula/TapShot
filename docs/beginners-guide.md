@@ -86,6 +86,9 @@ Dans `app`, certains tests ont besoin d'Android (par exemple pour démarrer `Mai
 ### CI (intégration continue)
 À chaque envoi de code sur GitHub, des serveurs de GitHub (**GitHub Actions**) construisent le projet et lancent les tests et les contrôles de qualité. Si quelque chose casse, la PR le signale en rouge, et GitHub refuse de la fusionner dans `main` tant que la CI n'est pas verte. Le résumé du run liste les tests passés et échoués ; les rapports détaillés se téléchargent dans l'artefact `reports`.
 
+### Signaux synthétiques
+Pour tester la détection sans téléphone, les tests fabriquent de faux enregistrements de capteurs : un tap est une petite oscillation très brève, la marche des bosses larges et régulières, la frappe au clavier des chocs dans l'autre sens. Ces signaux s'additionnent (`stillNoise(2.seconds) + aTap(at = 500.milliseconds)`) puis sont découpés en mesures toutes les 5 ms (200 par seconde), comme le ferait le vrai téléphone.
+
 ### PR (Pull Request)
 Une proposition de modification sur GitHub, vérifiée par la CI avant d'être fusionnée dans la branche principale `main`.
 
@@ -115,6 +118,9 @@ TapShot/
 ├── config/detekt/detekt.yml   Réglages de detekt (analyse statique)
 ├── data/                      Module « données » : capteurs, réglages enregistrés, état du téléphone
 ├── domain/                    Module « domaine » : la détection du geste et les règles métier, en Kotlin pur
+│   ├── src/main/kotlin/…/model/      Les modèles : SensorSample (une mesure d'un capteur), TapCount, DetectionConfig (tous les seuils), Settings…
+│   ├── src/testFixtures/kotlin/…/fixtures/  Outils de test partagés : signaux synthétiques (un tap, la marche, la frappe au clavier…) et FixedClock
+│   └── src/test/                     Tests unitaires du domaine
 ├── docs/                      Documentation (ce guide, l'architecture, les tests, les décisions)
 ├── scripts/                   Outils de la CI hors Gradle (rapport des dépréciations), en Python, avec leurs tests
 ├── gradle/

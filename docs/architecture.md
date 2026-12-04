@@ -35,7 +35,7 @@ Règles :
 |---|---|---|---|
 | `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface) |
 | `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports (à venir, epic 3) |
-| `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Détection et règles métier (à venir, epic 2) |
+| `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Modèles (`model`), détection et règles métier ; signaux synthétiques de test (`testFixtures`) |
 | `:architecture-tests` | Kotlin JVM (tests seulement) | `fr.babeuloula.tapshot.architecture` | Règles Konsist sur les imports de tous les modules |
 
 ## 3. Build
@@ -89,3 +89,25 @@ TapShot ne demande que `android.permission.VIBRATE` (SPEC §13). La tâche `chec
 | Permission | Origine | Traitement |
 |---|---|---|
 | `fr.babeuloula.tapshot.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | `androidx.core` (via Compose) | Retirée (`tools:node="remove"`) : aucun récepteur dynamique non exporté avant Android 13 |
+
+## 7. Domaine
+
+### Modèles (`domain/model`, ADR 0007)
+
+| Modèle | Rôle |
+|---|---|
+| `SensorSample` | Un échantillon : capteur (`SensorType` : accéléromètre, gyroscope, proximité), horodatage en ns monotones, axes X, Y, Z du téléphone (Z sort de l'écran) |
+| `TapCount` | 2 ou 3 taps, 3 par défaut |
+| `Sensitivity` | Cran 0 à 4 du curseur ; multiplie le seuil (1,4 → 0,7 : plus sensible = seuil plus bas, ADR 0008) |
+| `DetectionConfig` | Tous les paramètres de la détection, valeurs de départ de la SPEC §3 ; `effectiveThreshold` = seuil × sensibilité ; `from(tapCount, sensitivity, calibration)` |
+| `CalibrationResult` | Seuil, bruit de fond, intervalle maximal, nombre de taps, date |
+| `DeviceState` | Ce que seul Android sait au moment du geste : appel en cours, écran verrouillé |
+| `GateId` | Garde-fous : appel, poche, à plat, écran de verrouillage |
+| `GestureEvent` | `TapCandidate`, `SequenceProgress` (0 = séquence abandonnée), `GestureDetected`, `GestureBlocked(gate)` |
+| `Settings` | Réglages enregistrés (SPEC §6) et `detectionConfig()` |
+
+La proximité et la posture (à plat et immobile) se lisent dans le flux des capteurs, par le domaine lui-même ; `:data` ramène la proximité à deux états (proche = 0, loin = 1).
+
+### Signaux synthétiques (`domain/src/testFixtures`)
+
+Des signaux fonctions du temps qui s'additionnent (`stillNoise(2.seconds) + aTap(at = 500.milliseconds)`) puis s'échantillonnent à 200 Hz comme `SensorManager`, gravité comprise (`Gravity.IN_HAND`, `Gravity.FLAT`) : tap au dos ou côté écran (oscillation amortie de 50 Hz, premier pic 5 ms après le choc), bruit d'un téléphone immobile, marche (impacts larges, rotation), frappe au clavier, geste complet (`aGesture`). Ils sont partagés avec les tests de `:data` et `:app`.
