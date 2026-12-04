@@ -24,4 +24,8 @@
         <item quantity="one">%1$d geste complet sur les %2$d nécessaires. Tapez plus franchement, au même rythme à chaque fois.</item>
         <item quantity="other">%1$d gestes complets sur les %2$d nécessaires. Tapez plus franchement, au même rythme à chaque fois.</item>
     </plurals>
+    <plurals name="test_zone_recognized_count">
+        <item quantity="one">%d geste reconnu</item>
+        <item quantity="other">%d gestes reconnus</item>
+    </plurals>
 </resources>

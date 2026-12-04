@@ -38,11 +38,12 @@ import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 fun HomeRoute(
     onOpenActivation: () -> Unit,
     onOpenCalibration: () -> Unit,
+    onOpenTestZone: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onEvent(HomeEvent.Resumed) }
-    HomeScreen(state, onOpenActivation, onOpenCalibration)
+    HomeScreen(state, onOpenActivation, onOpenCalibration, onOpenTestZone)
 }
 
 /**
@@ -54,6 +55,7 @@ fun HomeScreen(
     state: HomeUiState?,
     onOpenActivation: () -> Unit,
     onOpenCalibration: () -> Unit,
+    onOpenTestZone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -80,6 +82,9 @@ fun HomeScreen(
                 }
             }
             state?.let { CalibrationSection(it, onOpenCalibration) }
+            OutlinedButton(onClick = onOpenTestZone, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.home_try))
+            }
         }
     }
 }
@@ -147,6 +152,11 @@ private val ServiceState.label: Int
 @Composable
 private fun HomeScreenPreview() {
     TapShotTheme(dynamicColor = false) {
-        HomeScreen(HomeUiState(ServiceState.STOPPED), onOpenActivation = {}, onOpenCalibration = {})
+        HomeScreen(
+            HomeUiState(ServiceState.STOPPED),
+            onOpenActivation = {},
+            onOpenCalibration = {},
+            onOpenTestZone = {},
+        )
     }
 }

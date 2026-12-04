@@ -8,6 +8,7 @@ import androidx.navigation.compose.rememberNavController
 import fr.babeuloula.tapshot.ui.activation.ActivationRoute
 import fr.babeuloula.tapshot.ui.calibration.CalibrationRoute
 import fr.babeuloula.tapshot.ui.home.HomeRoute
+import fr.babeuloula.tapshot.ui.testzone.TestZoneRoute
 
 /**
  * Graphe de navigation (SPEC §5.4), routes typées. Le retour système, prédictif, remonte la pile.
@@ -25,10 +26,14 @@ fun TapShotNavHost(
             HomeRoute(
                 onOpenActivation = { navController.navigate(ActivationDestination) },
                 onOpenCalibration = { navController.navigate(CalibrationDestination) },
+                onOpenTestZone = { navController.navigate(TestZoneDestination) },
             )
         }
         composable<CalibrationDestination> {
             CalibrationRoute(onDone = { navController.popBackStack() })
+        }
+        composable<TestZoneDestination> {
+            TestZoneRoute()
         }
         composable<ActivationDestination> {
             ActivationRoute(

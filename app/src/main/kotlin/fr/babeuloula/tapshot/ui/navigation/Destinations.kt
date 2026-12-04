@@ -13,3 +13,7 @@ data object ActivationDestination
 /** Calibration du geste (SPEC §3.4, §4.3). */
 @Serializable
 data object CalibrationDestination
+
+/** Zone de test du geste (SPEC §4.5). */
+@Serializable
+data object TestZoneDestination

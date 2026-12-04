@@ -52,4 +52,16 @@
     <string name="calibration_restart">Recommencer</string>
     <string name="calibration_failed_title">Pas assez de gestes reconnus</string>
     <string name="calibration_animation_description">Animation : %1$s au dos du téléphone</string>
+    <string name="home_try">Essayer le geste</string>
+    <string name="test_zone_title">Essayer le geste</string>
+    <string name="test_zone_intro">Tapez au dos du téléphone : chaque tap du geste allume un point. Aucune capture n\'est prise tant que cet écran est ouvert.</string>
+    <string name="test_zone_progress">%1$d/%2$d</string>
+    <string name="test_zone_recognized">Geste reconnu</string>
+    <string name="test_zone_blocked">Geste bloqué : %1$s</string>
+    <string name="test_zone_abandoned">Séquence abandonnée : le tap suivant est arrivé trop tard.</string>
+    <string name="test_zone_signal_description">Signal de l\'axe Z</string>
+    <string name="gate_in_call">un appel est en cours</string>
+    <string name="gate_pocket">le téléphone est dans une poche</string>
+    <string name="gate_flat">le téléphone est posé à plat</string>
+    <string name="gate_lock_screen">l\'écran est verrouillé</string>
 </resources>

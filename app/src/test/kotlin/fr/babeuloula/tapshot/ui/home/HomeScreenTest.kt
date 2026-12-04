@@ -43,6 +43,7 @@ class HomeScreenTest {
                     HomeUiState(ServiceState.DISABLED),
                     onOpenActivation = { opened++ },
                     onOpenCalibration = {},
+                    onOpenTestZone = {},
                 )
             }
         }
@@ -94,6 +95,16 @@ class HomeScreenTest {
         compose.onNodeWithText("calibrate again for 3 taps", substring = true).assertIsDisplayed()
     }
 
+    @Test
+    fun `opens the test zone`() {
+        var opened = 0
+        show(HomeUiState(ServiceState.RUNNING), onOpenTestZone = { opened++ })
+
+        compose.onNodeWithText("Try the gesture").performClick()
+
+        assertEquals(1, opened)
+    }
+
     private fun show(state: ServiceState) {
         show(HomeUiState(state))
     }
@@ -101,10 +112,16 @@ class HomeScreenTest {
     private fun show(
         state: HomeUiState,
         onOpenCalibration: () -> Unit = {},
+        onOpenTestZone: () -> Unit = {},
     ) {
         compose.setContent {
             TapShotTheme(dynamicColor = false) {
-                HomeScreen(state, onOpenActivation = {}, onOpenCalibration = onOpenCalibration)
+                HomeScreen(
+                    state,
+                    onOpenActivation = {},
+                    onOpenCalibration = onOpenCalibration,
+                    onOpenTestZone = onOpenTestZone,
+                )
             }
         }
     }

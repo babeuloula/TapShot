@@ -58,4 +58,17 @@
     <string name="calibration_restart">Start again</string>
     <string name="calibration_failed_title">Not enough gestures recognized</string>
     <string name="calibration_animation_description">Animation: %1$s on the back of the phone</string>
+    <!-- Zone de test (SPEC §4.5) et libellés des garde-fous (SPEC §3.5). -->
+    <string name="home_try">Try the gesture</string>
+    <string name="test_zone_title">Try the gesture</string>
+    <string name="test_zone_intro">Tap on the back of the phone: each tap of the gesture lights a dot. No screenshot is taken while this screen is open.</string>
+    <string name="test_zone_progress">%1$d/%2$d</string>
+    <string name="test_zone_recognized">Gesture recognized</string>
+    <string name="test_zone_blocked">Gesture blocked: %1$s</string>
+    <string name="test_zone_abandoned">Sequence abandoned: the next tap came too late.</string>
+    <string name="test_zone_signal_description">Signal of the Z axis</string>
+    <string name="gate_in_call">a call is in progress</string>
+    <string name="gate_pocket">the phone is in a pocket</string>
+    <string name="gate_flat">the phone lies flat</string>
+    <string name="gate_lock_screen">the screen is locked</string>
 </resources>
