@@ -1,4 +1,7 @@
 // Module application : point d'entrée Android, UI, service d'accessibilité et assemblage DI (SPEC §5.4).
+import fr.babeuloula.tapshot.buildlogic.AppVersion
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.tapshot.android.application)
     alias(libs.plugins.tapshot.android.hilt)
@@ -8,13 +11,58 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Numéro de version : le nombre de commits, pour qu'un nouveau build s'installe par-dessus l'ancien
+// (ADR 0026). 1 si Git est absent ou si l'historique est tronqué (clone superficiel de la CI).
+val commitCount: Int =
+    AppVersion.codeFrom(
+        providers
+            .exec {
+                commandLine("git", "rev-list", "--count", "HEAD")
+                isIgnoreExitValue = true
+            }.standardOutput.asText
+            .get(),
+    )
+
+// Nom de version : le dernier tag Git vX.Y.Z (1.2.0 sur le tag, 1.2.0-dev.5 après), 0.0.0-dev sans
+// tag (`AppVersion` de build-logic). Les tags de pré-version vX.Y.Z-dev.N ne comptent pas : ils
+// nomment un build debug, pas une version.
+val versionFromTag: String =
+    AppVersion.nameFrom(
+        providers
+            .exec {
+                commandLine("git", "describe", "--tags", "--long", "--match", "v[0-9]*", "--exclude", "v*-dev*")
+                isIgnoreExitValue = true
+            }.standardOutput.asText
+            .get(),
+    )
+
+// Clé de signature des releases, hors dépôt (ADR 0026, docs/release.md) : `keystore.properties` à la
+// racine, ignoré par Git (storeFile, storePassword, keyAlias, keyPassword). Sans lui, la release n'est
+// pas signée : elle se construit (CI), mais ne s'installe pas.
+val releaseKey: Properties? =
+    rootProject
+        .file("keystore.properties")
+        .takeIf { it.isFile }
+        ?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
+
 android {
     namespace = "fr.babeuloula.tapshot"
 
     defaultConfig {
         applicationId = "fr.babeuloula.tapshot"
-        versionCode = 1
-        versionName = "0.0.0-dev"
+        versionCode = commitCount
+        versionName = versionFromTag
+    }
+
+    signingConfigs {
+        if (releaseKey != null) {
+            create("release") {
+                storeFile = file(releaseKey.getProperty("storeFile"))
+                storePassword = releaseKey.getProperty("storePassword")
+                keyAlias = releaseKey.getProperty("keyAlias")
+                keyPassword = releaseKey.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -22,6 +70,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (releaseKey != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 }

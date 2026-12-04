@@ -6,6 +6,7 @@
 | [architecture.md](architecture.md) | Développeurs | Modules, sens des dépendances, flux de données, versions, choix des bibliothèques |
 | [detection.md](detection.md) | Développeurs | Algorithme de détection du geste, seuils actuels et historique de leurs ajustements |
 | [testing.md](testing.md) | Développeurs | Stratégie de tests, outils par module, commandes |
+| [release.md](release.md) | Jérémy, mainteneurs | Clé de release, secrets, publier une release ou une pré-version, installer l'APK |
 | [decisions/](decisions/README.md) | Développeurs | ADR (Architecture Decision Records) : les décisions structurantes et leur justification |
 | [../SPEC.md](../SPEC.md) | Tout le monde | La spécification fonctionnelle et technique, qui fait foi |
 | [../README.md](../README.md) | Tout le monde | Présentation, installation, activation, permissions |

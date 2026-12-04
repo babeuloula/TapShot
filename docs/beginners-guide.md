@@ -112,6 +112,8 @@ Une proposition de modification sur GitHub, vérifiée par la CI avant d'être f
 TapShot/
 ├── .github/
 │   ├── workflows/ci.yml       Configuration de la CI GitHub Actions
+│   ├── workflows/release.yml  Publication d'une release signée (docs/release.md)
+│   ├── release.yml            Réglage des notes de version générées par GitHub
 │   └── ci/                    Script d'init Gradle propre à la CI (avertissements Kotlin toujours affichés)
 ├── app/                       Module « application » : ce qui s'installe sur le téléphone
 │   ├── build.gradle.kts       Sa configuration Gradle (identifiant, dépendances)
@@ -155,7 +157,7 @@ TapShot/
 │   ├── src/testFixtures/kotlin/…/fixtures/  Outils de test partagés : signaux synthétiques (un tap, la marche, la frappe au clavier…) et FixedClock
 │   └── src/test/                     Tests unitaires du domaine
 ├── docs/                      Documentation (ce guide, l'architecture, les tests, les décisions)
-├── scripts/                   Outils de la CI hors Gradle (rapport des dépréciations), en Python, avec leurs tests
+├── scripts/                   Outils de la CI hors Gradle (rapport des dépréciations, notes de version F-Droid), en Python, avec leurs tests
 ├── gradle/
 │   ├── libs.versions.toml     Version catalog : toutes les bibliothèques et versions
 │   └── wrapper/               Fichiers du Gradle Wrapper (ne pas modifier à la main)
