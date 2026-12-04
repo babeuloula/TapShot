@@ -15,6 +15,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 class LocalizationTest {
     private val resources = TranslatableResources(File(RES_DIR))
+    private val debugResources = TranslatableResources(File(DEBUG_RES_DIR))
 
     @Test
     fun `translates every English key into French`() {
@@ -24,6 +25,12 @@ class LocalizationTest {
     @Test
     fun `has no French key missing from English`() {
         assertEquals(emptySet<String>(), resources.orphansIn("fr"))
+    }
+
+    @Test
+    fun `translates the developer tools of the debug build too`() {
+        assertEquals(emptySet<String>(), debugResources.missingIn("fr"))
+        assertEquals(emptySet<String>(), debugResources.orphansIn("fr"))
     }
 
     @Test
@@ -56,6 +63,7 @@ class LocalizationTest {
 
     private companion object {
         const val RES_DIR = "src/main/res"
+        const val DEBUG_RES_DIR = "src/debug/res"
         const val MANIFEST = "src/main/AndroidManifest.xml"
     }
 }

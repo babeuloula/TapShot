@@ -94,6 +94,9 @@ Dans `app` et `data`, certains tests ont besoin d'Android (par exemple pour dém
 ### Signaux synthétiques
 Pour tester la détection sans téléphone, les tests fabriquent de faux enregistrements de capteurs : un tap est une petite oscillation très brève, la marche des bosses larges et régulières, la frappe au clavier des chocs dans l'autre sens. Ces signaux s'additionnent (`stillNoise(2.seconds) + aTap(at = 500.milliseconds)`) puis sont découpés en mesures toutes les 5 ms (200 par seconde), comme le ferait le vrai téléphone.
 
+### Versions debug et release
+Gradle construit deux versions de l'application : **debug**, pour le développement, et **release**, celle qu'on publie. Le dossier `src/debug/` n'existe que dans la première : on y range les outils développeur, comme l'enregistreur de traces, qui ne doivent jamais arriver chez les utilisateurs.
+
 ### PR (Pull Request)
 Une proposition de modification sur GitHub, vérifiée par la CI avant d'être fusionnée dans la branche principale `main`.
 
@@ -111,7 +114,9 @@ TapShot/
 │       │   ├── AndroidManifest.xml   Carte d'identité de l'application
 │       │   ├── kotlin/               Code Kotlin : TapShotApplication, MainActivity, ui/ (interface Compose : ui/theme/ pour le thème Material 3)
 │       │   └── res/                  Ressources : textes et pluriels (values/ en anglais, values-fr/ en français), thème de la fenêtre (themes.xml), langues proposées (xml/locales_config.xml)
-│       └── test/                     Tests unitaires du module (Robolectric pour ce qui touche à Android)
+│       ├── debug/                    Version de développement seulement : l'enregistreur de traces des capteurs (icône « TapShot traces »)
+│       ├── test/                     Tests unitaires du module (Robolectric pour ce qui touche à Android)
+│       └── testDebug/, testRelease/  Tests propres à chaque version (outils développeur, et leur absence de la version publiée)
 ├── architecture-tests/        Tests d'architecture (Konsist) : vérifient que chaque module n'utilise que ce qu'il a le droit d'utiliser
 │   └── src/test/
 │       ├── kotlin/                   Les règles et leurs tests

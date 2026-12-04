@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Outils développeur, debug seulement (SPEC §10). -->
+    <string name="trace_launcher">TapShot traces</string>
+    <string name="trace_title">Sensor trace recorder</string>
+    <string name="trace_scenario">Scenario</string>
+    <string name="trace_scenario_two_taps">Double taps on the back</string>
+    <string name="trace_scenario_three_taps">Triple taps on the back</string>
+    <string name="trace_scenario_typing">Typing on the keyboard</string>
+    <string name="trace_scenario_walking">Walking, phone in hand</string>
+    <string name="trace_scenario_on_table">Phone lying on a table</string>
+    <string name="trace_scenario_tapping_table">Tapping the table</string>
+    <string name="trace_scenario_pocket">Into and out of a pocket</string>
+    <string name="trace_scenario_pick_up">Picking the phone up</string>
+    <string name="trace_expected">Expected gestures: %1$d</string>
+    <string name="trace_start">Start recording</string>
+    <string name="trace_stop">Stop and save</string>
+    <string name="trace_samples">Recording… %1$d samples</string>
+    <string name="trace_saved">Saved %1$s (%2$d samples)</string>
+    <string name="trace_share">Share the trace</string>
+</resources>

@@ -24,6 +24,18 @@ android {
     }
 }
 
+// Tests propres à la variante release (src/testRelease) : AGP 9 n'active les tests unitaires que pour
+// debug. On les active pour release, en ne rejouant que les tests de src/testRelease : le reste de la
+// suite tourne déjà en debug.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) {
+        it.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+    }
+}
+tasks.matching { it.name == "testReleaseUnitTest" }.withType<Test>().configureEach {
+    filter.includeTestsMatching("fr.babeuloula.tapshot.release.*")
+}
+
 dependencies {
     implementation(project(":domain"))
     // :data n'est utilisé que pour le câblage DI (règle vérifiée par le test d'architecture, TS-6).
@@ -31,7 +43,18 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
+    // Format des traces et signaux du domaine pour les outils développeur (SPEC §10) : jamais en release.
+    debugImplementation(testFixtures(project(":domain")))
 
     testImplementation(libs.junit4)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
+    // Builders, fakes et FixedClock du domaine (SPEC §10).
+    testImplementation(testFixtures(project(":domain")))
+    // Activité hôte des tests Compose d'un écran seul (createComposeRule), debug seulement.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

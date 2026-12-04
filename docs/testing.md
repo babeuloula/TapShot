@@ -22,6 +22,7 @@ Prérequis : JDK 17 (`export JAVA_HOME=/opt/homebrew/opt/openjdk@17` sur la mach
 ./gradlew :architecture-tests:test               # règles d'architecture (Konsist)
 ./gradlew :app:testDebugUnitTest                 # tests de :app (variante debug)
 ./gradlew :app:testDebugUnitTest --tests '*MainActivityTest'   # une classe
+./gradlew :app:testReleaseUnitTest               # tests de src/testRelease seulement (absence des outils développeur)
 python3 -m unittest discover -s scripts           # tests des scripts de la CI (Python, bibliothèque standard)
 ```
 
@@ -78,6 +79,7 @@ Un `Flow` se teste avec Turbine (`flow.test { awaitItem() }`). Une collecte qui 
 - **Réglages** : `DataStoreSettingsRepositoryTest` (DataStore réel sur un fichier temporaire, sur la JVM) : défauts de la SPEC, écriture et relecture de chaque réglage, garde-fou réactivé, calibration absente puis présente, tout conservé après un redémarrage, noms des clés de la SPEC, valeurs illisibles et calibration incomplète ou incohérente ignorées ; `SettingsUseCasesTest` : chaque use case ne change que son réglage, `ObserveSettings` n'émet que les vrais changements.
 - **Posture** (`PostureTrackerTest`) : posé sur la table (écran en haut ou en bas) = à plat, y compris pendant des taps ; en main, ou presque à plat dans une main qui tremble = pas à plat ; sans gyroscope ; fenêtre d'une seconde exigée ; proximité inconnue puis proche puis loin. Le pipeline transmet la posture du moment aux garde-fous.
 - **État du téléphone** (`:data`) : `AndroidDeviceStateProviderTest` (modes audio d'appel et de sonnerie, appel et verrouillage lus sur Android, Robolectric), `AndroidScreenStateMonitorTest` (état initial puis diffusions, sans doublon, récepteur retiré à l'arrêt), `AndroidScreenStateMonitorInstrumentedTest` sur émulateur (écran réellement éteint puis rallumé par `input keyevent`).
+- **Traces** : `SensorTraceCsvTest` (écriture puis relecture à l'identique, en-tête étiqueté, appareil sur une ligne, ligne fautive nommée, étiquettes exigées) ; enregistreur debug : `TraceRecorderViewModelTest` (gestes attendus selon le scénario, capteurs écoutés seulement pendant l'enregistrement, trace étiquetée relue depuis le fichier, partage de la dernière trace), `TraceRecorderScreenTest` ; `DeveloperToolsAbsenceTest` (`src/testRelease`) : l'enregistreur n'existe pas en release.
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
