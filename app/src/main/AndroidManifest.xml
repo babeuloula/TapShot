@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Permissions : liste blanche du manifeste fusionné de la release vérifiée par checkReleaseManifestPermissions, lancée par quality (SPEC §13, ADR 0005).
+    La seule permission, VIBRATE, est déclarée par le manifeste de :data, qui s'en sert.
     enableOnBackInvokedCallback : retour prédictif d'Android 13 à 15 (activé d'office à partir d'Android 16).
     localeConfig : langues proposées dans le réglage de langue par application d'Android 13+ (SPEC §9).
 -->
@@ -36,5 +37,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+            Service d'accessibilité bridé (SPEC §5.5) : seul le système peut s'y lier
+            (BIND_ACCESSIBILITY_SERVICE, une protection et non une permission demandée).
+        -->
+        <service
+            android:name=".service.TapShotAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service" />
+        </service>
     </application>
 </manifest>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_tagline">Tapez au dos de votre téléphone pour prendre une capture d\'écran.</string>
+    <string name="a11y_service_summary">Prend une capture d\'écran quand vous tapez au dos du téléphone.</string>
+    <string name="a11y_service_description">TapShot utilise ce service pour une seule chose : demander à Android une capture d\'écran quand vous tapez deux ou trois fois au dos du téléphone. Il ne peut pas lire ce qui est affiché, il ne reçoit aucun événement d\'accessibilité, et TapShot n\'a pas accès à Internet : rien ne sort de votre téléphone.</string>
 </resources>

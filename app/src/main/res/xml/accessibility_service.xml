@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Configuration volontairement minimale du service d'accessibilité (SPEC §0 règle 4, §5.5) :
+    - canRetrieveWindowContent="false" : il ne peut pas lire le contenu de l'écran ;
+    - aucun accessibilityEventTypes : il ne reçoit aucun événement ;
+    - isAccessibilityTool="false" : il ne se présente pas comme une aide pour une déficience.
+    Il ne fait que demander la capture d'écran au système. AccessibilityConfigTest le vérifie.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/a11y_service_description"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="0"
+    android:settingsActivity="fr.babeuloula.tapshot.MainActivity"
+    android:summary="@string/a11y_service_summary" />

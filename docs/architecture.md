@@ -34,7 +34,7 @@ Règles :
 
 | Module | Type | Package | Rôle |
 |---|---|---|---|
-| `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface) |
+| `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface), `service` (service d'accessibilité, capture d'écran), `di` (assemblage) |
 | `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports : `sensor` (`AndroidSensorStream`), `settings` (`DataStoreSettingsRepository`), `device` (état du téléphone et de l'écran), modules Hilt dans `di` |
 | `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Modèles (`model`), détection et règles métier ; signaux synthétiques de test (`testFixtures`) |
 | `:architecture-tests` | Kotlin JVM (tests seulement) | `fr.babeuloula.tapshot.architecture` | Règles Konsist sur les imports de tous les modules |
@@ -145,8 +145,8 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 | `DeviceStateProvider` | Appel en cours, écran verrouillé | `AndroidDeviceStateProvider` (`:data`) |
 | `ScreenStateMonitor` | Écran allumé ou éteint | `AndroidScreenStateMonitor` (`:data`) |
 | `SettingsRepository` | Réglages enregistrés, lus et modifiés | `DataStoreSettingsRepository` (`:data`) |
-| `GestureAction` | Action du geste (capture d'écran) | `:app`, epic 5 |
-| `HapticFeedback` | Vibration du geste reconnu | `:app`, epic 5 |
+| `GestureAction` | Action du geste (capture d'écran) | `ScreenshotAction` (`:app`) |
+| `HapticFeedback` | Vibration du geste reconnu | `AndroidHapticFeedback` (`:data`) |
 
 ### Use cases (`domain/usecase`)
 
@@ -178,3 +178,17 @@ Câblage Hilt : `data/di/DeviceModule`, `data/di/SettingsModule` (DataStore uniq
 ## 9. Outils développeur (debug seulement)
 
 `app/src/debug` contient l'enregistreur de traces (SPEC §10, ADR 0015) : `TraceRecorderActivity`, avec sa propre icône « TapShot traces », enregistre les capteurs pendant un scénario et range un CSV étiqueté dans `files/traces`, partagé par un `FileProvider` propre au debug. Le format des traces vient des fixtures de test du domaine (`debugImplementation(testFixtures(project(":domain")))`). Elle peut aussi **rejouer** une trace rangée dans la détection : `SwitchableSensorStream`, la source des capteurs de la version debug, passe des vrais capteurs à `ReplaySensorStream` (fixtures), au rythme de la trace (ADR 0016). Rien de tout cela n'est dans la release : les tests de `src/testRelease` le vérifient pour les classes de l'app.
+
+## 10. Service d'accessibilité (`:app`, package `service`, ADR 0018)
+
+```
+Android ──lie──► TapShotAccessibilityService ──relaie──► GestureDetectionSession
+                        │ (GlobalActionPerformer)              │ collecte RunGestureDetection()
+                        ▼                                      ▼
+               AccessibilityConnection ◄──── ScreenshotAction ◄── GestureResponse (vibration puis action)
+```
+
+- `TapShotAccessibilityService` : configuration bridée (`res/xml/accessibility_service.xml` : pas de lecture de l'écran, aucun type d'événement), protégé par `BIND_ACCESSIBILITY_SERVICE`. Il relaie sa connexion et sa fin à `GestureDetectionSession`.
+- `GestureDetectionSession` : attache le service à `AccessibilityConnection` et collecte la détection dans un scope propre, annulé à la fin du service.
+- `ScreenshotAction` : `GLOBAL_ACTION_TAKE_SCREENSHOT` par le service connecté ; un échec est journalisé.
+- `di/DetectionModule` : construit `GateKeeper` (tous les garde-fous), `GestureResponse` et `RunGestureDetection` à partir des ports.

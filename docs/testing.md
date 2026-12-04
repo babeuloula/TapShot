@@ -84,6 +84,7 @@ Un `Flow` se teste avec Turbine (`flow.test { awaitItem() }`). Une collecte qui 
 - **Traces** : `SensorTraceCsvTest` (écriture puis relecture à l'identique, en-tête étiqueté, appareil sur une ligne, ligne fautive nommée, étiquettes exigées) ; enregistreur debug : `TraceRecorderViewModelTest` (gestes attendus selon le scénario, capteurs écoutés seulement pendant l'enregistrement, trace étiquetée relue depuis le fichier, partage de la dernière trace), `TraceRecorderScreenTest` ; `DeveloperToolsAbsenceTest` (`src/testRelease`) : l'enregistreur n'existe pas en release.
 - **Garde-fous** (`GatesTest`) : chacun ne bloque que dans sa situation ; la poche ne bloque jamais sans capteur de proximité ; un garde-fou par `GateId`.
 - **Rejeu de traces** (`TraceReplayTest`, SPEC §10 niveau 3) : chaque trace versionnée rejouée dans le pipeline avec tous les garde-fous, gestes déclenchés = étiquette ; tous les scénarios du §10 couverts ; les coups sur la table et en poche sont reconnus puis bloqués. Rapport dans `domain/build/reports/trace-replay.md`. `SyntheticTracesTest` : les traces synthétiques versionnées sont celles du générateur. `ReplaySensorStreamTest` : rejeu dans l'ordre et au rythme des horodatages, source qui reste ouverte. Debug : `SwitchableSensorStreamTest`, et le rejeu depuis l'enregistreur.
+- **Service et capture** (`:app`) : `GestureDetectionSessionTest` de bout en bout (vrais use case, pipeline, garde-fous et capture sur des fakes : geste → capture et vibration, capteurs seulement écran allumé, tout libéré à l'arrêt, redémarrage sans doublon) ; `ScreenshotActionTest` (capture demandée au service, refus du système, pas de service) ; `AccessibilityConfigTest` (pas de lecture de l'écran, aucun événement, liaison réservée au système) ; `AndroidHapticFeedbackTest` (`:data` : effet `EFFECT_CLICK`, silence sans vibreur).
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
@@ -95,3 +96,26 @@ Un `Flow` se teste avec Turbine (`flow.test { awaitItem() }`). Une collecte qui 
 - Convention `tapshot.android.robolectric` : jars Android résolus par Gradle et copiés dans `build/robolectric-jars`, tests lancés hors ligne (`robolectric.offline=true`). Monter Robolectric impose de vérifier le suffixe `-iN` de `robolectric-androidAll` et `robolectric-androidAll-q` dans le catalogue.
 - `src/test/resources/robolectric.properties` : `sdk=34` (Robolectric exige Java 21 au-delà).
 - Valeurs de thème : composer dans `Robolectric.buildActivity(ComponentActivity::class.java)` puis `ShadowLooper.idleMainLooper()`. Écran complet : `createAndroidComposeRule<MainActivity>()` (API v2).
+
+## 7. Vérifications manuelles sur émulateur
+
+Ce que les tests automatiques ne peuvent pas voir : la liaison réelle du service d'accessibilité et la capture prise par le système (TS-17, TS-18).
+
+```bash
+./gradlew installDebug
+S=fr.babeuloula.tapshot/fr.babeuloula.tapshot.service.TapShotAccessibilityService
+adb shell settings put secure enabled_accessibility_services $S && adb shell settings put secure accessibility_enabled 1
+
+# 1. Service bridé : « capabilities=0, eventTypes= » (ni lecture de l'écran, ni événement)
+adb shell dumpsys accessibility | grep -o 'Bound services:{[^}]*}'
+# 2. Capteurs enregistrés écran allumé (1 ligne), libérés écran éteint (0)
+adb shell dumpsys sensorservice | grep WakeLockRefCount | grep -c tapshot
+adb shell input keyevent KEYCODE_SLEEP && adb shell dumpsys sensorservice | grep WakeLockRefCount | grep -c tapshot
+# 3. Capture de bout en bout : copier une trace de gestes, la rejouer depuis « TapShot traces »,
+#    revenir à l'accueil : une capture par geste dans Pictures/Screenshots
+adb push domain/src/test/resources/traces/synthetic-three_taps.csv /data/local/tmp/
+adb shell "run-as fr.babeuloula.tapshot cp /data/local/tmp/synthetic-three_taps.csv files/traces/"
+adb shell ls /sdcard/Pictures/Screenshots
+```
+
+Résultat du 2026-12-04 (émulateur API 37) : service lié avec `capabilities=0` et `eventTypes=` vide ; 1 connexion aux capteurs écran allumé, 0 écran éteint ; 5 triples taps rejoués → 5 captures. Après un arrêt forcé de l'application, réactiver le service (Android ne le relie pas seul).
