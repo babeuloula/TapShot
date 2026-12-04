@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Outils développeur, debug seulement (SPEC §10) : l'enregistreur de traces, avec sa propre icône,
-    et le FileProvider qui les partage depuis le stockage privé de l'application. Rien de tout cela
+    Outils développeur, debug seulement (SPEC §10) : l'enregistreur de traces, avec sa propre icône et
+    sa propre tâche (sinon l'icône de TapShot ramènerait l'enregistreur resté ouvert), et le FileProvider qui les partage depuis le stockage privé de l'application. Rien de tout cela
     n'existe dans la release.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -10,7 +10,8 @@
         <activity
             android:name=".debug.trace.TraceRecorderActivity"
             android:exported="true"
-            android:label="@string/trace_launcher">
+            android:label="@string/trace_launcher"
+            android:taskAffinity="${applicationId}.traces">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

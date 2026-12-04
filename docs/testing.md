@@ -85,6 +85,7 @@ Un `Flow` se teste avec Turbine (`flow.test { awaitItem() }`). Une collecte qui 
 - **Garde-fous** (`GatesTest`) : chacun ne bloque que dans sa situation ; la poche ne bloque jamais sans capteur de proximité ; un garde-fou par `GateId`.
 - **Rejeu de traces** (`TraceReplayTest`, SPEC §10 niveau 3) : chaque trace versionnée rejouée dans le pipeline avec tous les garde-fous, gestes déclenchés = étiquette ; tous les scénarios du §10 couverts ; les coups sur la table et en poche sont reconnus puis bloqués. Rapport dans `domain/build/reports/trace-replay.md`. `SyntheticTracesTest` : les traces synthétiques versionnées sont celles du générateur. `ReplaySensorStreamTest` : rejeu dans l'ordre et au rythme des horodatages, source qui reste ouverte. Debug : `SwitchableSensorStreamTest`, et le rejeu depuis l'enregistreur.
 - **Service et capture** (`:app`) : `GestureDetectionSessionTest` de bout en bout (vrais use case, pipeline, garde-fous et capture sur des fakes : geste → capture et vibration, capteurs seulement écran allumé, tout libéré à l'arrêt, redémarrage sans doublon) ; `ScreenshotActionTest` (capture demandée au service, refus du système, pas de service) ; `AccessibilityConfigTest` (pas de lecture de l'écran, aucun événement, liaison réservée au système) ; `AndroidHapticFeedbackTest` (`:data` : effet `EFFECT_CLICK`, silence sans vibreur).
+- **État du service** : `AndroidServiceStatusRepositoryTest` (formes longue et courte des noms de composants ; désactivé → arrêté → actif → arrêté → désactivé ; relecture à la demande), `HomeViewModelTest` (suit l'état, relit au retour), `HomeScreenTest` (message de chaque état), `MainActivityTest` en test Hilt (accueil complet sur le vrai graphe).
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
@@ -117,5 +118,7 @@ adb push domain/src/test/resources/traces/synthetic-three_taps.csv /data/local/t
 adb shell "run-as fr.babeuloula.tapshot cp /data/local/tmp/synthetic-three_taps.csv files/traces/"
 adb shell ls /sdcard/Pictures/Screenshots
 ```
+
+Attention : `uiautomator dump` passe par l'accessibilité et suspend les autres services le temps de son travail : TapShot se voit alors « arrêté ». Pour observer l'écran, préférer `adb exec-out screencap -p > ecran.png`.
 
 Résultat du 2026-12-04 (émulateur API 37) : service lié avec `capabilities=0` et `eventTypes=` vide ; 1 connexion aux capteurs écran allumé, 0 écran éteint ; 5 triples taps rejoués → 5 captures. Après un arrêt forcé de l'application, réactiver le service (Android ne le relie pas seul).

@@ -1,5 +1,8 @@
 package fr.babeuloula.tapshot.service
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,19 +17,25 @@ class AccessibilityConnection
     constructor() {
         @Volatile
         private var performer: GlobalActionPerformer? = null
+        private val attachedState = MutableStateFlow(false)
 
         /** Vrai tant qu'un service est attaché. */
         val isAttached: Boolean
             get() = performer != null
 
+        /** Vrai tant qu'un service est attaché, puis chacun de ses changements : l'état publié par le service. */
+        val attached: StateFlow<Boolean> = attachedState.asStateFlow()
+
         /** Attache le service connecté. */
         fun attach(globalActions: GlobalActionPerformer) {
             performer = globalActions
+            attachedState.value = true
         }
 
         /** Détache le service, qui n'est plus connecté. */
         fun detach() {
             performer = null
+            attachedState.value = false
         }
 
         /**
