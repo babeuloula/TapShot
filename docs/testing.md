@@ -30,7 +30,7 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 
 | Module | Outils |
 |---|---|
-| `:domain` | JUnit Jupiter (JUnit 6), tests paramétrés (`@ParameterizedTest`) |
+| `:domain` | JUnit Jupiter (JUnit 6), tests paramétrés (`@ParameterizedTest`), kotlinx-coroutines-test (`runTest`), Turbine (`Flow`) |
 | `:architecture-tests` | JUnit Jupiter + Konsist (lecture des sources de tous les modules, fixtures jamais compilées) |
 | `:data` | JUnit 4 |
 | `:app` | JUnit 4, Robolectric (API 34 par défaut, API 29 par `@Config(sdk = [Build.VERSION_CODES.Q])`), Compose UI Test (`createAndroidComposeRule` v2) |
@@ -47,7 +47,9 @@ val table = (stillNoise(2.seconds) + aTap(at = 1.seconds)).samples(gravity = Gra
 val typing = screenTyping(3.seconds).samples(withGyroscope = false)
 ```
 
-`FixedClock` remplace l'horloge système. Ces fixtures sont partagées avec `:data` et `:app` par `testImplementation(testFixtures(project(":domain")))`.
+`FixedClock` remplace l'horloge système. Les ports ont des fakes dans les mêmes fixtures (`FakeSensorStream`, `FakeSettingsRepository`…), eux-mêmes testés.
+
+Un `Flow` se teste avec Turbine (`flow.test { awaitItem() }`). Une collecte qui doit tourner en fond pendant le test se lance par `backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { flow.collect {} }` : sur le dispatcher par défaut de `runTest`, elle ne démarrerait pas avant la fin du test, et les assertions passeraient à vide. Ces fixtures sont partagées avec `:data` et `:app` par `testImplementation(testFixtures(project(":domain")))`.
 
 ## 5. Ce qui est testé aujourd'hui
 
@@ -59,6 +61,11 @@ val typing = screenTyping(3.seconds).samples(withGyroscope = false)
 - **Filtre passe-haut** : gravité retirée, départ à zéro, changement d'orientation oublié, tap transmis avec peu de perte, horodatages répétés ou en retard, remise à zéro.
 - **Détecteur de taps candidats** (SPEC §3.2) : un tap net = 1 candidat à son pic, quelle que soit sa phase d'échantillonnage ; deux taps à 200 ms = 2 ; marche = 0 ; tap côté écran et ses rebonds = 0 ; frappe au clavier = 0 ; rebond dans les 80 ms = 1 seul ; gyroscope agité = 0 ; choc trop faible = 0, rattrapé par une sensibilité plus haute ; choc réparti sur tous les axes = 0 ; sans gyroscope = 1 ; capteurs à 100 Hz = 1 ; énergie avant le choc faible au repos, forte en mouvement.
 - **Séquence** (`TapSequenceRecognizer`, pour N = 2 et N = 3) : séquence valide reconnue au dernier tap, progression tap après tap, trop lente, tap trop rapide ignoré, séquence qui repart, triple tap en mode 2 (1 seul déclenchement), rien pendant le cooldown puis de nouveau après, séquence précédée de mouvement, calme exigé seulement au premier tap et relatif au bruit calibré, abandon signalé, intervalle maximal calibré, remise à zéro.
+- **Pipeline** (`GesturePipelineTest`) : N taps au dos → candidats, progression puis geste (N = 2 et 3), taps presque à l'intervalle maximal, marche / frappe / tap seul sans geste, abandon signalé, garde-fou qui bloque, garde-fous et état du téléphone lus seulement au geste, chaque collecte repart de zéro.
+- **Garde-fous** (`GateKeeperTest`) : aucun bloquant, premier bloquant dans l'ordre de `GateId`, garde-fous désactivés ignorés, état du téléphone du moment, pas lu sans garde-fou actif.
+- **Réponse** (`GestureResponseTest`) : vibration puis action, action seule sans vibration, refus du système remonté.
+- **Détection en continu** (`RunGestureDetectionTest`, Turbine) : geste → vibration puis action ; garde-fou bloquant → ni l'une ni l'autre ; garde-fou désactivé non évalué ; sans vibration → action seule ; action refusée → la détection continue ; capteurs écoutés seulement geste activé et écran allumé ; rien en pause ; séquence coupée par l'écran éteint non reprise ; changement du nombre de taps en cours de route.
+- **Fakes des ports** (`FakesTest`) : chacun respecte le contrat de son port.
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.

@@ -142,13 +142,25 @@ class TapSequenceRecognizerTest {
     }
 
     @Test
-    fun `abandons a sequence whose next tap does not come in time`() {
+    fun `abandons a sequence whose next tap does not come in time, once its confirmation delay is over`() {
         val recognizer = TapSequenceRecognizer(DetectionConfig(tapCount = TapCount.THREE))
         recognizer.onTap(tap(1000))
 
-        assertNull(recognizer.onTime(ms(1450)))
-        assertEquals(SequenceProgress(ms(1451), 0, TapCount.THREE), recognizer.onTime(ms(1451)))
+        // maxGap (450 ms) plus deux fois maxFall (40 ms) : délai de confirmation d'un tap arrivé à temps.
+        assertNull(recognizer.onTime(ms(1530)))
+        assertEquals(SequenceProgress(ms(1531), 0, TapCount.THREE), recognizer.onTime(ms(1531)))
         assertNull(recognizer.onTime(ms(2000)))
+    }
+
+    @Test
+    fun `a tap that peaked in time still counts when it is confirmed after max gap`() {
+        val recognizer = TapSequenceRecognizer(DetectionConfig(tapCount = TapCount.TWO))
+        recognizer.onTap(tap(1000))
+        recognizer.onTime(ms(1460))
+
+        val events = recognizer.onTap(tap(1445))
+
+        assertEquals(listOf(ms(1445)), events.detections())
     }
 
     @Test

@@ -43,15 +43,21 @@ Le détecteur mesure aussi l'**énergie avant le choc** : moyenne quadratique de
 | Intervalle < `minGap` : tap ignoré ; > `maxGap` : la séquence repart avec ce tap | |
 | Calme avant le premier tap : énergie des 300 ms précédentes ≤ bruit de fond × 3 | bruit de fond 0,2 m/s² sans calibration |
 | Au N-ième tap : geste reconnu aussitôt, puis cooldown sans aucun événement | 1,5 s |
-| Séquence sans suite pendant `maxGap` : abandonnée, progression remise à zéro | |
+| Séquence sans suite : abandonnée, progression remise à zéro, après `maxGap` + 2 × `maxFall` (délai de confirmation d'un tap arrivé à temps) | 530 ms |
 
 En mode 2 taps, un triple tap ne déclenche qu'une fois : le 3e tap tombe dans le cooldown (ADR 0010).
 
-## 5. Sensibilité
+## 5. Garde-fous et réponse
+
+Quand la séquence est reconnue, `GateKeeper` évalue les garde-fous activés (appel, poche, à plat, écran de verrouillage), dans cet ordre, avec l'état du téléphone du moment : le premier qui bloque transforme le geste en `GestureBlocked(gate)`. Sinon, `GestureResponse` fait vibrer (si activé) **puis** déclenche l'action.
+
+Les capteurs ne sont écoutés que lorsque le geste est activé et l'écran allumé (`RunGestureDetection`). Chaque reprise de l'écoute repart de zéro : une séquence coupée par l'extinction de l'écran ne se termine jamais.
+
+## 6. Sensibilité
 
 Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008).
 
-## 6. Valeurs de départ et ajustements
+## 7. Valeurs de départ et ajustements
 
 Toutes les valeurs vivent dans `DetectionConfig` (`domain/model`). Ce sont des valeurs de départ : elles seront ajustées sur des traces réelles (epic 4).
 

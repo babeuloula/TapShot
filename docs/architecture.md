@@ -27,6 +27,7 @@ Règles :
 - `:app` dépend de `:domain` (use cases, modèles). Il ne dépend de `:data` que pour que Hilt puisse brancher les implémentations : le code de l'UI n'importe jamais de classe de `:data` en dehors du package `di`.
 - Ces règles sont vérifiées par les tests Konsist du module `:architecture-tests` (ADR 0006) :
   - `:domain` (production et tests) n'importe rien de `android.*`, `androidx.*` (dont DataStore et Compose) ni `com.google.android.*`, et, du projet, que ses propres packages `fr.babeuloula.tapshot.domain` ;
+  - `fr.babeuloula.tapshot.domain.port` ne déclare que des interfaces ;
   - `:app` (production) n'importe `fr.babeuloula.tapshot.data` que depuis son package `di`.
 
 ## 2. Modules
@@ -70,6 +71,8 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Compose Material 3 | (BOM) | Composants et thème Material 3 (SPEC §8) |
 | Compose UI Test | (BOM) | Tests d'interface Compose sous Robolectric |
 | Robolectric | 4.18.1 | Framework Android simulé sur la JVM pour les tests (ADR 0004) |
+| kotlinx-coroutines | 1.11.0 | `Flow` des ports et des use cases, `runTest` dans les tests |
+| Turbine | 1.2.1 | Tests des `Flow` (SPEC §11) |
 | Konsist | 0.18.1 | Tests d'architecture sur les sources Kotlin (ADR 0006) |
 | JUnit 4 | 4.13.2 | Tests des modules Android |
 | JUnit (BOM) | 6.1.3 | JUnit Jupiter pour `:domain` et `build-logic`, tests paramétrés (`junit-jupiter-params`) |
@@ -115,9 +118,34 @@ La proximité et la posture (à plat et immobile) se lisent dans le flux des cap
 | `HighPassFilter` | Retire la gravité de l'accéléromètre (coupure 2 Hz, coefficient d'après l'écart réel des horodatages) |
 | `TapCandidateDetector` | Repère les chocs qui remplissent les critères d'un tap (SPEC §3.2, ADR 0009) et mesure l'énergie qui les précède |
 | `TapSequenceRecognizer` | Reconnaît N taps bien espacés après un moment de calme, puis observe un cooldown (SPEC §3.3, ADR 0010) |
+| `GesturePipeline` | Assemble la chaîne : échantillons → détecteur → séquence → garde-fous (ADR 0011) |
+| `GestureResponse` | Vibration (si activée) puis action (SPEC §3.6) |
 | `SignalWindow` | Historique glissant de valeurs horodatées, sans allocation par échantillon |
 
 L'algorithme et ses seuils sont détaillés dans [detection.md](detection.md).
+
+### Garde-fous (`domain/gate`)
+
+`GestureGate` : un garde-fou (`id`, `blocks(GateContext)`), évalué seulement quand un geste est reconnu. `GateKeeper` évalue, dans l'ordre de `GateId`, ceux activés dans les réglages, avec l'état du téléphone du moment.
+
+### Ports (`domain/port`)
+
+Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` ou `:app`.
+
+| Port | Rôle | Implémentation |
+|---|---|---|
+| `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement | `:data`, epic 3 |
+| `DeviceStateProvider` | Appel en cours, écran verrouillé | `:data`, epic 3 |
+| `ScreenStateMonitor` | Écran allumé ou éteint | `:data`, epic 3 |
+| `SettingsRepository` | Réglages enregistrés | `:data`, epic 3 |
+| `GestureAction` | Action du geste (capture d'écran) | `:app`, epic 5 |
+| `HapticFeedback` | Vibration du geste reconnu | `:app`, epic 5 |
+
+### Use cases (`domain/usecase`)
+
+| Use case | Rôle |
+|---|---|
+| `RunGestureDetection` | Écoute les capteurs tant que le geste est activé et l'écran allumé, relance la détection à chaque changement de réglage, répond au geste ; renvoie tous les événements (ADR 0011) |
 
 ### Signaux synthétiques (`domain/src/testFixtures`)
 
