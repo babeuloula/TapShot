@@ -45,9 +45,11 @@ Si une étape échoue avant la publication, rien n'est tagué ni publié : corri
 
 ## 4. Pré-versions de développement
 
-Pour partager un build de développement (outils développeur compris) : pousser un tag `vX.Y.Z-dev.N`.
+Pour partager un build de développement (outils développeur compris) : **Actions → Release → Run workflow** depuis `main` avec la version `vX.Y.Z-dev.N` (le workflow pose le tag sur le dernier commit de `main`), ou pousser soi-même le tag :
 
 ```bash
+gh workflow run release.yml -f version=v0.1.0-dev.1
+# ou
 git tag v0.1.0-dev.1 && git push origin v0.1.0-dev.1
 ```
 
