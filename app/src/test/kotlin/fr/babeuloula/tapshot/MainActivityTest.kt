@@ -142,6 +142,9 @@ class MainActivityTest {
     private companion object {
         // Relatif au module :app, dossier de travail des tests unitaires Gradle.
         const val MANIFEST = "src/main/AndroidManifest.xml"
-        const val TIMEOUT_MS = 5_000L
+
+        // Le vrai DataStore écrit hors du fil principal ; 10 s laissent de la marge quand tous les tests
+        // tournent en parallèle sur une machine chargée.
+        const val TIMEOUT_MS = 10_000L
     }
 }

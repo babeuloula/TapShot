@@ -87,6 +87,24 @@ class RunGestureDetectionTest {
         }
 
     @Test
+    fun `turning a gate off while running takes effect at the next gesture`() =
+        runTest {
+            inCall.blocking = true
+
+            detection().test {
+                sensors.send(aGesture(count = 2).samples())
+                assertTrue(awaitGesture() is GestureBlocked)
+
+                settings.update { it.copy(enabledGates = it.enabledGates - GateId.IN_CALL) }
+                sensors.send(aGesture(count = 2).samples(originNanos = 10_000_000_000L))
+
+                assertTrue(awaitGesture() is GestureDetected)
+                assertEquals(1, action.count)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `without vibration the action alone is taken`() =
         runTest {
             settings.update { it.copy(hapticEnabled = false) }

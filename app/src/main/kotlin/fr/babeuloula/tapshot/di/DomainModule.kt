@@ -14,6 +14,7 @@ import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
 import fr.babeuloula.tapshot.domain.usecase.SaveCalibration
 import fr.babeuloula.tapshot.domain.usecase.SetEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetGateEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
 import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 
@@ -42,6 +43,9 @@ object DomainModule {
 
     @Provides
     fun provideSetSensitivity(repository: SettingsRepository) = SetSensitivity(repository)
+
+    @Provides
+    fun provideSetGateEnabled(repository: SettingsRepository) = SetGateEnabled(repository)
 
     @Provides
     fun provideSaveCalibration(repository: SettingsRepository) = SaveCalibration(repository)
