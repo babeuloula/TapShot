@@ -1,0 +1,48 @@
+# Détection du geste
+
+> Document vivant : il décrit l'algorithme **actuel** et ses seuils. Tout changement d'un seuil est tracé dans un ADR (SPEC §0 règle 8) et reporté ici.
+
+## 1. Chaîne de détection
+
+```
+échantillons capteurs → filtre passe-haut → détecteur de taps candidats → reconnaissance de séquence (2|3) → garde-fous → action
+```
+
+Tout est du Kotlin pur dans `:domain`, piloté par les horodatages des capteurs (nanosecondes monotones), jamais par l'heure système. Les axes sont ceux du téléphone : X vers la droite de l'écran, Y vers le haut, **Z sort de l'écran vers l'utilisateur**.
+
+## 2. Filtre passe-haut (`HighPassFilter`)
+
+Retire la gravité et les mouvements lents de l'accéléromètre : la gravité est estimée par un passe-bas du premier ordre, puis soustraite. Le coefficient se recalcule à chaque échantillon d'après l'écart réel entre deux horodatages : le filtre reste juste quand les capteurs livrent moins vite que demandé ou sautent des échantillons. Coupure à **2 Hz** (ADR 0009).
+
+## 3. Tap candidat (`TapCandidateDetector`)
+
+Un **choc** commence quand |Z filtré| dépasse la moitié du seuil et finit quand il repasse dessous (ou quand le retour dure trop). Il devient un **tap candidat** s'il remplit tous ces critères :
+
+| Critère | Règle | Valeur de départ |
+|---|---|---|
+| Amplitude | pic \|Z\| ≥ seuil × sensibilité | seuil 3 m/s² sans calibration |
+| Netteté | montée (début → pic) ≤ … et retour (pic → sous la moitié du seuil) ≤ … | 20 ms et 40 ms |
+| Dominance de Z | pic Z ≥ k × max(pic X, pic Y) | k = 2 |
+| Sens | première excursion du côté d'un choc au dos | Z positif (`backTapSign = +1`) |
+| Gyroscope calme | norme ≤ … de 50 ms avant le choc jusqu'à sa fin ; sauté sans gyroscope | 1,5 rad/s |
+| Période réfractaire | après tout choc qui atteint le seuil, retenu ou non | 80 ms |
+
+Pourquoi ces critères :
+- un tap est un choc **bref** : marcher ou poser le téléphone donne des pics larges ;
+- un tap au dos pousse le téléphone **vers l'utilisateur** ; un tap sur l'écran (frappe au clavier, jeu) pousse dans l'autre sens : c'est le principal filtre contre les faux positifs ;
+- un tap fait à peine tourner le téléphone ; une manipulation, si ;
+- les oscillations d'un choc ne doivent pas compter comme d'autres taps (réfractaire, même pour un choc rejeté : sinon la deuxième oscillation d'un tap sur l'écran passerait pour un tap au dos).
+
+Le détecteur mesure aussi l'**énergie avant le choc** : moyenne quadratique de la norme 3 axes du signal filtré sur les 300 ms qui précèdent, pour exiger le calme avant le premier tap d'une séquence.
+
+## 4. Sensibilité
+
+Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008).
+
+## 5. Valeurs de départ et ajustements
+
+Toutes les valeurs vivent dans `DetectionConfig` (`domain/model`). Ce sont des valeurs de départ : elles seront ajustées sur des traces réelles (epic 4).
+
+| Date | Valeur | Avant → après | ADR |
+|---|---|---|---|
+| 2026-12-04 | Coupure du filtre passe-haut | 5 Hz → 2 Hz | 0009 |

@@ -72,7 +72,7 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Robolectric | 4.18.1 | Framework Android simulé sur la JVM pour les tests (ADR 0004) |
 | Konsist | 0.18.1 | Tests d'architecture sur les sources Kotlin (ADR 0006) |
 | JUnit 4 | 4.13.2 | Tests des modules Android |
-| JUnit (BOM) | 6.1.3 | JUnit Jupiter pour `:domain` et `build-logic` |
+| JUnit (BOM) | 6.1.3 | JUnit Jupiter pour `:domain` et `build-logic`, tests paramétrés (`junit-jupiter-params`) |
 | ktlint-gradle / ktlint | 14.2.0 / 1.8.0 | Format du code, bloquant |
 | detekt | 1.23.8 | Analyse statique, bloquante ; dernière stable |
 
@@ -107,6 +107,16 @@ TapShot ne demande que `android.permission.VIBRATE` (SPEC §13). La tâche `chec
 | `Settings` | Réglages enregistrés (SPEC §6) et `detectionConfig()` |
 
 La proximité et la posture (à plat et immobile) se lisent dans le flux des capteurs, par le domaine lui-même ; `:data` ramène la proximité à deux états (proche = 0, loin = 1).
+
+### Services de détection (`domain/service`)
+
+| Service | Rôle |
+|---|---|
+| `HighPassFilter` | Retire la gravité de l'accéléromètre (coupure 2 Hz, coefficient d'après l'écart réel des horodatages) |
+| `TapCandidateDetector` | Repère les chocs qui remplissent les critères d'un tap (SPEC §3.2, ADR 0009) et mesure l'énergie qui les précède |
+| `SignalWindow` | Historique glissant de valeurs horodatées, sans allocation par échantillon |
+
+L'algorithme et ses seuils sont détaillés dans [detection.md](detection.md).
 
 ### Signaux synthétiques (`domain/src/testFixtures`)
 

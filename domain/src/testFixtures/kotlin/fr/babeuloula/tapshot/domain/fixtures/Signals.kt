@@ -161,3 +161,19 @@ fun aGesture(
     val background = stillNoise(duration = firstAt + gap * count + 1.seconds)
     return taps.fold(background) { signal, tap -> signal + tap }
 }
+
+/**
+ * Le téléphone tourne dans la main (on le manipule, on le retourne) : rotation de [rate] rad/s
+ * autour de l'axe X, sans accélération propre.
+ */
+fun handRotation(
+    duration: Duration,
+    start: Duration = Duration.ZERO,
+    rate: Float = 3f,
+): Signal =
+    Signal(
+        start = start,
+        end = start + duration,
+        acceleration = { Vector3.ZERO },
+        rotation = { Vector3(rate, 0f, 0f) },
+    )
