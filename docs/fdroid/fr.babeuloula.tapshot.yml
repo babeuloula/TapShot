@@ -1,0 +1,34 @@
+# Recette F-Droid de TapShot, prête à proposer dans fdroiddata (metadata/fr.babeuloula.tapshot.yml)
+# une fois le dépôt assez ancien (docs/fdroid.md, ADR 0027). Pas encore soumise.
+Categories:
+  - System
+License: Apache-2.0
+AuthorName: Jérémy Reynaud
+SourceCode: https://github.com/babeuloula/TapShot
+IssueTracker: https://github.com/babeuloula/TapShot/issues
+Changelog: https://github.com/babeuloula/TapShot/releases
+
+AutoName: TapShot
+
+RepoType: git
+Repo: https://github.com/babeuloula/TapShot.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 0
+    commit: v0.1.0
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-17-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+
+AutoUpdateMode: Version v%v
+# versionCode = nombre de commits : il ne se lit pas dans le code, mais dans version.properties,
+# joint à chaque release GitHub par le workflow Release (ADR 0026).
+UpdateCheckMode: HTTP
+UpdateCheckData: https://github.com/babeuloula/TapShot/releases/latest/download/version.properties|versionCode=(\d+)|.|versionName=(.*)
+CurrentVersion: 0.1.0
+CurrentVersionCode: 0

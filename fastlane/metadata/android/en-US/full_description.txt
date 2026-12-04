@@ -1,0 +1,23 @@
+TapShot takes a screenshot when you tap the back of your phone 2 or 3 times, like the "back tap" of some phones, on any Android 10 or later.
+
+The gesture is recognized by the accelerometer and the gyroscope. Screenshots are taken through a restricted accessibility service, the only way for an app to take one: it never reads your screen and receives no accessibility event.
+
+<b>Features</b>
+<ul>
+<li>2 or 3 taps, with a sensitivity slider</li>
+<li>Calibration: TapShot learns how you tap in a few seconds</li>
+<li>Test zone: see each tap and why a gesture was ignored, without taking a screenshot</li>
+<li>Gates: the gesture is ignored during a call, in a pocket, lying flat and on the lock screen (each can be turned off)</li>
+<li>Vibration when the gesture is recognized</li>
+<li>Quick settings tile to pause the gesture</li>
+<li>English and French, Material 3 with dynamic colors</li>
+</ul>
+
+<b>Privacy</b>
+<ul>
+<li>No Internet access: nothing leaves your phone</li>
+<li>One permission only: vibration</li>
+<li>Sensors are listened to only while the screen is on and the gesture enabled</li>
+</ul>
+
+On Android 13 and later, an app installed outside a store must be allowed to use its accessibility service: TapShot guides you through "Allow restricted settings".

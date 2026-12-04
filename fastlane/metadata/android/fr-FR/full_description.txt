@@ -1,0 +1,23 @@
+TapShot prend une capture d'écran quand vous tapez 2 ou 3 fois au dos du téléphone, comme le « toucher arrière » de certains téléphones, sur n'importe quel Android 10 ou plus récent.
+
+Le geste est reconnu par l'accéléromètre et le gyroscope. La capture passe par un service d'accessibilité bridé, la seule façon pour une application d'en prendre une : il ne lit jamais votre écran et ne reçoit aucun événement d'accessibilité.
+
+<b>Fonctions</b>
+<ul>
+<li>2 ou 3 taps, avec un curseur de sensibilité</li>
+<li>Calibration : TapShot apprend votre façon de taper en quelques secondes</li>
+<li>Zone de test : voyez chaque tap et pourquoi un geste a été ignoré, sans prendre de capture</li>
+<li>Garde-fous : le geste est ignoré pendant un appel, en poche, posé à plat et écran verrouillé (chacun désactivable)</li>
+<li>Vibration quand le geste est reconnu</li>
+<li>Tuile des réglages rapides pour mettre le geste en pause</li>
+<li>Français et anglais, Material 3 avec couleurs dynamiques</li>
+</ul>
+
+<b>Confidentialité</b>
+<ul>
+<li>Aucun accès à Internet : rien ne sort de votre téléphone</li>
+<li>Une seule permission : la vibration</li>
+<li>Les capteurs ne sont écoutés que lorsque l'écran est allumé et le geste activé</li>
+</ul>
+
+Sur Android 13 et plus, une application installée hors d'un store doit être autorisée à utiliser son service d'accessibilité : TapShot vous guide pour « Autoriser les paramètres restreints ».
