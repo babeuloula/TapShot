@@ -5,7 +5,8 @@
 ## 1. Principes
 
 - **Chaque ticket est livré avec ses tests.** Rien n'est terminé sans tests verts, en local comme en CI.
-- **Sur la JVM d'abord** : les tests unitaires tournent sans émulateur, y compris ceux qui ont besoin d'Android (Robolectric, ADR 0004).
+- **Sur la JVM d'abord** : les tests unitaires tournent sans émulateur, y compris ceux qui ont besoin d'Android (Robolectric, ADR 0004). Seuls les vrais services d'Android (capteurs, écran) passent par des tests instrumentés (`src/androidTest`, émulateur ou appareil), lancés par le second job de la CI sur l'API 34 et Android 10.
+- **Tests instrumentés** : noms en lowerCamelCase sans espaces (le DEX n'accepte les espaces qu'à partir de l'API 30). L'état réel d'un service système se lit par `dumpsys` (`uiAutomation.executeShellCommand`).
 - **Noms en anglais, qui décrivent le comportement** : `` `ignores a tap that comes before the minimum gap` ``. Commentaires et KDoc en français ; detekt exige une KDoc sur toute l'API publique du code de production (`UndocumentedPublic*`).
 - **Un test qui ne peut pas échouer ne sert à rien.** Quand un test s'appuie sur un outil maison, cet outil est lui-même testé sur des cas qui contiennent volontairement des erreurs.
 - Le temps (`Clock`) et la concurrence sont injectés, jamais appelés en statique, pour rester testables.
@@ -24,6 +25,13 @@ Prérequis : JDK 17 (`export JAVA_HOME=/opt/homebrew/opt/openjdk@17` sur la mach
 python3 -m unittest discover -s scripts           # tests des scripts de la CI (Python, bibliothèque standard)
 ```
 
+```bash
+# Tests instrumentés : un émulateur (ou un appareil) doit être démarré et visible par `adb devices`
+~/Library/Android/sdk/emulator/emulator -avd Medium_Phone_API_37.0 &   # sur la machine de Jérémy (Medium_Phone_API_29 : Android 10)
+./gradlew connectedDebugAndroidTest              # tous les modules
+./gradlew :data:connectedDebugAndroidTest        # un seul module
+```
+
 Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et `<module>/build/test-results/` (XML JUnit). En CI, le résumé JUnit s'affiche dans le run et l'artefact `reports` (7 jours) contient le journal du build et tous les rapports (tests, ktlint, detekt, Lint).
 
 ## 3. Outils par module
@@ -32,7 +40,7 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 |---|---|
 | `:domain` | JUnit Jupiter (JUnit 6), tests paramétrés (`@ParameterizedTest`), kotlinx-coroutines-test (`runTest`), Turbine (`Flow`) |
 | `:architecture-tests` | JUnit Jupiter + Konsist (lecture des sources de tous les modules, fixtures jamais compilées) |
-| `:data` | JUnit 4 |
+| `:data` | JUnit 4, Robolectric (`ShadowSensorManager`), AndroidX Test ; tests instrumentés (`src/androidTest`, `AndroidJUnit4`) |
 | `:app` | JUnit 4, Robolectric (API 34 par défaut, API 29 par `@Config(sdk = [Build.VERSION_CODES.Q])`), Compose UI Test (`createAndroidComposeRule` v2) |
 | `scripts/` | `unittest` de Python (bibliothèque standard), fichiers `test_*.py` |
 | `build-logic` | JUnit Jupiter + `ProjectBuilder` de Gradle (un projet de test par convention, catalogue `libs` simulé par `FakeVersionCatalogs`) |
@@ -66,6 +74,7 @@ Un `Flow` se teste avec Turbine (`flow.test { awaitItem() }`). Une collecte qui 
 - **Réponse** (`GestureResponseTest`) : vibration puis action, action seule sans vibration, refus du système remonté.
 - **Détection en continu** (`RunGestureDetectionTest`, Turbine) : geste → vibration puis action ; garde-fou bloquant → ni l'une ni l'autre ; garde-fou désactivé non évalué ; sans vibration → action seule ; action refusée → la détection continue ; capteurs écoutés seulement geste activé et écran allumé ; rien en pause ; séquence coupée par l'écran éteint non reprise ; changement du nombre de taps en cours de route.
 - **Fakes des ports** (`FakesTest`) : chacun respecte le contrat de son port.
+- **Capteurs Android** (`:data`) : `SensorEventMappingTest` (trois axes et horodatage, proximité proche / loin selon la portée, capteur binaire, capteurs ignorés) ; `AndroidSensorStreamTest` sous Robolectric (capteurs présents, écouteur enregistré pendant la collecte seulement, événement traduit) ; `AndroidSensorStreamInstrumentedTest` sur émulateur (accéléromètre présent, vrais échantillons dans l'ordre, plus aucune connexion du processus dans `dumpsys sensorservice` après l'arrêt de la collecte).
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.

@@ -81,7 +81,9 @@ Une seule commande lance les trois : `./gradlew quality`.
 ### Tests unitaires
 Du code qui vérifie automatiquement que le code fonctionne. Ils se trouvent dans `src/test/` et se lancent avec `./gradlew test`, sans téléphone ni émulateur.
 
-Dans `app`, certains tests ont besoin d'Android (par exemple pour démarrer `MainActivity`). **Robolectric** simule Android directement sur l'ordinateur, ce qui évite l'émulateur. Il est réglé sur Android 14 (API 34) dans `src/test/resources/robolectric.properties`, car les versions plus récentes demanderaient Java 21 ; un test peut aussi demander Android 10, la plus ancienne version visée. Le détail est dans [`docs/testing.md`](testing.md).
+Certains tests doivent tourner sur un vrai Android (émulateur ou téléphone) : les **tests instrumentés**, dans `src/androidTest/`, lancés par `./gradlew connectedDebugAndroidTest`. TapShot s'en sert pour vérifier que les vrais capteurs envoient bien leurs mesures, et qu'ils sont bien libérés quand on arrête de les écouter.
+
+Dans `app` et `data`, certains tests ont besoin d'Android (par exemple pour démarrer `MainActivity`). **Robolectric** simule Android directement sur l'ordinateur, ce qui évite l'émulateur. Il est réglé sur Android 14 (API 34) dans `src/test/resources/robolectric.properties`, car les versions plus récentes demanderaient Java 21 ; un test peut aussi demander Android 10, la plus ancienne version visée. Le détail est dans [`docs/testing.md`](testing.md).
 
 ### CI (intégration continue)
 À chaque envoi de code sur GitHub, des serveurs de GitHub (**GitHub Actions**) construisent le projet et lancent les tests et les contrôles de qualité. Si quelque chose casse, la PR le signale en rouge, et GitHub refuse de la fusionner dans `main` tant que la CI n'est pas verte. Le résumé du run liste les tests passés et échoués ; les rapports détaillés se téléchargent dans l'artefact `reports`.
@@ -117,6 +119,10 @@ TapShot/
 │       └── test/kotlin/              Tests qui vérifient que les plugins appliquent les bons réglages
 ├── config/detekt/detekt.yml   Réglages de detekt (analyse statique)
 ├── data/                      Module « données » : capteurs, réglages enregistrés, état du téléphone
+│   ├── src/main/kotlin/…/sensor/     AndroidSensorStream : écoute l'accéléromètre, le gyroscope et la proximité du téléphone
+│   ├── src/main/kotlin/…/di/         Modules Hilt : disent quelle classe de data fournir pour chaque interface du domaine
+│   ├── src/test/                     Tests unitaires (Robolectric pour le SensorManager)
+│   └── src/androidTest/              Tests instrumentés : ils tournent sur un émulateur ou un téléphone (vrais capteurs)
 ├── domain/                    Module « domaine » : la détection du geste et les règles métier, en Kotlin pur
 │   ├── src/main/kotlin/…/model/      Les modèles : SensorSample (une mesure d'un capteur), TapCount, DetectionConfig (tous les seuils), Settings…
 │   ├── src/testFixtures/kotlin/…/fixtures/  Outils de test partagés : signaux synthétiques (un tap, la marche, la frappe au clavier…) et FixedClock

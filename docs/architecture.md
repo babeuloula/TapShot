@@ -35,7 +35,7 @@ Règles :
 | Module | Type | Package | Rôle |
 |---|---|---|---|
 | `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface) |
-| `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports (à venir, epic 3) |
+| `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports : `sensor` (`AndroidSensorStream`), modules Hilt dans `di` |
 | `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Modèles (`model`), détection et règles métier ; signaux synthétiques de test (`testFixtures`) |
 | `:architecture-tests` | Kotlin JVM (tests seulement) | `fr.babeuloula.tapshot.architecture` | Règles Konsist sur les imports de tous les modules |
 
@@ -66,6 +66,7 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Kotlin | 2.4.21 | Langage ; 2.5 attend une version de Hilt qui lit ses métadonnées (ADR 0001) |
 | KSP | 2.3.15 | Processeur d'annotations de Hilt, plus rapide que kapt |
 | Hilt | 2.61 | Injection de dépendances (SPEC §5.6) |
+| AndroidX Test (core, runner, ext-junit) | 1.7.0 / 1.7.0 / 1.3.0 | Contexte de test sous Robolectric, tests instrumentés |
 | AndroidX Activity Compose | 1.13.0 | `setContent` et `enableEdgeToEdge` de l'activité unique |
 | Compose BOM | 2026.12.00 | Aligne les versions de Compose (UI, Material 3, tests) |
 | Compose Material 3 | (BOM) | Composants et thème Material 3 (SPEC §8) |
@@ -134,7 +135,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 
 | Port | Rôle | Implémentation |
 |---|---|---|
-| `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement | `:data`, epic 3 |
+| `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement ; capteurs présents | `AndroidSensorStream` (`:data`) |
 | `DeviceStateProvider` | Appel en cours, écran verrouillé | `:data`, epic 3 |
 | `ScreenStateMonitor` | Écran allumé ou éteint | `:data`, epic 3 |
 | `SettingsRepository` | Réglages enregistrés | `:data`, epic 3 |
@@ -150,3 +151,11 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 ### Signaux synthétiques (`domain/src/testFixtures`)
 
 Des signaux fonctions du temps qui s'additionnent (`stillNoise(2.seconds) + aTap(at = 500.milliseconds)`) puis s'échantillonnent à 200 Hz comme `SensorManager`, gravité comprise (`Gravity.IN_HAND`, `Gravity.FLAT`) : tap au dos ou côté écran (oscillation amortie de 50 Hz, premier pic 5 ms après le choc), bruit d'un téléphone immobile, marche (impacts larges, rotation), frappe au clavier, geste complet (`aGesture`). Ils sont partagés avec les tests de `:data` et `:app`.
+
+## 8. Données (`:data`)
+
+### Capteurs (`data/sensor`, ADR 0012)
+
+`AndroidSensorStream` implémente `SensorStream` sur `SensorManager` : un `callbackFlow` qui enregistre l'accéléromètre, le gyroscope et la proximité présents (période de 5 000 µs, soit 200 Hz, sans traitement par lots) sur un `HandlerThread` dédié, et les désenregistre dans `awaitClose`. Tampon de 512 échantillons, les plus anciens perdus si la détection prend du retard. `sensorSampleOf` traduit chaque événement en `SensorSample` (proximité : proche si la distance est sous la portée maximale).
+
+Câblage Hilt : `data/di/SensorModule` lie `SensorStream` à `AndroidSensorStream` et fournit le `SensorManager`.
