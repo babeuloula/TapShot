@@ -16,6 +16,7 @@ class DeveloperToolsAbsenceTest {
             "fr.babeuloula.tapshot.debug.trace.TraceRecorderViewModel",
             "fr.babeuloula.tapshot.debug.trace.TraceFileStore",
             "fr.babeuloula.tapshot.di.DeveloperToolsModule",
+            "fr.babeuloula.tapshot.debug.replay.SwitchableSensorStream",
         ).forEach { className ->
             assertThrows(className, ClassNotFoundException::class.java) { Class.forName(className) }
         }

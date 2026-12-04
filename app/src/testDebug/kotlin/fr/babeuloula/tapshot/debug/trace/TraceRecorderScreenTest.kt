@@ -52,6 +52,29 @@ class TraceRecorderScreenTest {
         assertEquals(listOf(TraceRecorderEvent.Share), events)
     }
 
+    @Test
+    fun `replays a saved trace and goes back to the sensors`() {
+        show(
+            TraceRecorderUiState(
+                traces = listOf("walking-20261204-100000.csv"),
+                replaying = "walking-20261204-100000.csv",
+            ),
+        )
+
+        compose
+            .onNodeWithText(
+                "Replaying walking-20261204-100000.csv instead of the sensors",
+            ).performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText("Replay").performScrollTo().performClick()
+        compose.onNodeWithText("Back to the real sensors").performScrollTo().performClick()
+
+        assertEquals(
+            listOf(TraceRecorderEvent.Replay("walking-20261204-100000.csv"), TraceRecorderEvent.StopReplay),
+            events,
+        )
+    }
+
     private fun show(state: TraceRecorderUiState) {
         compose.setContent {
             TapShotTheme(

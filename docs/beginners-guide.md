@@ -97,6 +97,9 @@ Pour tester la détection sans téléphone, les tests fabriquent de faux enregis
 ### Versions debug et release
 Gradle construit deux versions de l'application : **debug**, pour le développement, et **release**, celle qu'on publie. Le dossier `src/debug/` n'existe que dans la première : on y range les outils développeur, comme l'enregistreur de traces, qui ne doivent jamais arriver chez les utilisateurs.
 
+### Traces et rejeu
+Une **trace** est un enregistrement de ce que mesurent les capteurs pendant un scénario (trois taps, la marche…), avec le nombre de gestes qu'il contient. Les tests **rejouent** chaque trace dans la détection, comme si le téléphone la vivait à nouveau, et vérifient qu'elle reconnaît exactement les gestes attendus. Les traces vivent dans `domain/src/test/resources/traces/`.
+
 ### PR (Pull Request)
 Une proposition de modification sur GitHub, vérifiée par la CI avant d'être fusionnée dans la branche principale `main`.
 

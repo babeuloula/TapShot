@@ -17,4 +17,9 @@
     <string name="trace_samples">Enregistrement… %1$d échantillons</string>
     <string name="trace_saved">%1$s enregistré (%2$d échantillons)</string>
     <string name="trace_share">Partager la trace</string>
+    <string name="trace_replay_title">Rejouer dans la détection</string>
+    <string name="trace_replay">Rejouer</string>
+    <string name="trace_replaying">%1$s rejouée à la place des capteurs</string>
+    <string name="trace_replay_stop">Revenir aux vrais capteurs</string>
+    <string name="trace_replay_none">Aucune trace enregistrée pour l\'instant.</string>
 </resources>
