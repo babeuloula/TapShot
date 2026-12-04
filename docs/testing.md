@@ -37,18 +37,32 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 | `scripts/` | `unittest` de Python (bibliothèque standard), fichiers `test_*.py` |
 | `build-logic` | JUnit Jupiter + `ProjectBuilder` de Gradle (un projet de test par convention, catalogue `libs` simulé par `FakeVersionCatalogs`) |
 
-## 4. Ce qui est testé aujourd'hui
+## 4. Données de test
+
+La détection se teste sur des **signaux synthétiques** (`domain/src/testFixtures`, SPEC §10 niveau 1) plutôt que sur des échantillons écrits à la main :
+
+```kotlin
+val samples = aGesture(count = 3, gap = 300.milliseconds).samples()          // 3 taps au dos, téléphone en main
+val table = (stillNoise(2.seconds) + aTap(at = 1.seconds)).samples(gravity = Gravity.FLAT)
+val typing = screenTyping(3.seconds).samples(withGyroscope = false)
+```
+
+`FixedClock` remplace l'horloge système. Ces fixtures sont partagées avec `:data` et `:app` par `testImplementation(testFixtures(project(":domain")))`.
+
+## 5. Ce qui est testé aujourd'hui
 
 - **Conventions Gradle** (`build-logic`) : SDK et JVM appliqués, KSP sans kapt et une tâche à la fois, ktlint et detekt bloquants et appliqués d'office, Lint bloquant avec `MissingTranslation` en erreur.
 - **Permissions** (`ManifestPermissionsTest`, `build-logic`) : lecture des `uses-permission` (et `-sdk-23`) d'un manifeste fusionné, protections de services ignorées, tâche qui échoue en nommant chaque permission en trop et qui passe avec la vibration seule ; la convention application branche la vérification sur `quality`. Sur le vrai build, `./gradlew :app:checkReleaseManifestPermissions` vérifie le manifeste fusionné de la release (ajouter `INTERNET` le fait échouer).
 - **Architecture** (`:architecture-tests`, ADR 0006) : `ModuleDependencyTest` applique les règles au vrai code (domaine sans Android ni modules extérieurs, `:data` importé par `:app` seulement depuis `di`) et vérifie que chaque module scanné n'est pas vide ; `ArchitectureRulesTest` prouve que chaque règle détecte ses violations sur des fixtures. Importer `android.util.Log` dans le domaine fait échouer `./gradlew test`.
+- **Modèles du domaine** : valeurs de départ de `DetectionConfig` (SPEC §3), seuil × sensibilité, bornes de l'intervalle maximal, calibration reprise entière pour le même nombre de taps et sans son rythme pour l'autre ; sens du curseur de sensibilité ; réglages par défaut.
+- **Signaux synthétiques** (`SignalTest`, `SignalsTest`) : 200 Hz, accéléromètre et gyroscope entrelacés, gravité, sans gyroscope, union des intervalles, reproductibilité ; forme d'un tap (pic à +5 ms, sens selon le côté, amorti, dominant sur Z), écart-type du bruit, marche à impacts larges, frappe au clavier côté écran, geste complet.
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
 - **Traductions** : `LocalizationTest` (chaque clé anglaise traduite en français et inversement, langues déclarées dans `locales_config.xml` et le manifeste) ; son lecteur `TranslatableResources` est lui-même testé sur des fixtures incomplètes (`src/test/resources/fixtures/i18n`) ; `PluralsTest` vérifie les règles de pluriel de chaque langue (0 et 1 au singulier en français). Android Lint (`MissingTranslation` en erreur) bloque aussi une clé non traduite.
 - **Activité** (`MainActivityTest`) : rendu de l'écran d'accueil, barres système transparentes (edge-to-edge), retour prédictif déclaré.
 
-## 5. Robolectric
+## 6. Robolectric
 
 - Convention `tapshot.android.robolectric` : jars Android résolus par Gradle et copiés dans `build/robolectric-jars`, tests lancés hors ligne (`robolectric.offline=true`). Monter Robolectric impose de vérifier le suffixe `-iN` de `robolectric-androidAll` et `robolectric-androidAll-q` dans le catalogue.
 - `src/test/resources/robolectric.properties` : `sdk=34` (Robolectric exige Java 21 au-delà).

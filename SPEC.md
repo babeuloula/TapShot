@@ -56,7 +56,7 @@ Autres actions (lampe torche, retour, accueil, notifications…), modèle ML, ac
 - `minSdk` **29 (Android 10)** : la capture par accessibilité existe depuis Android 9, et PhotoSwipe a déjà été étendu à Android 10.
 - Nombre de taps par défaut : **3** (moins de faux positifs que 2), modifiable dans les réglages.
 - « En téléphone » = **pendant un appel** (téléphonique ou VoIP) et quand le téléphone **sonne**, détecté **sans permission** via `AudioManager.mode`. Réglage « Geste actif pendant un appel », **désactivé par défaut** : le geste est ignoré pendant un appel tant que l'utilisateur ne l'autorise pas.
-- Écran allumé mais verrouillé : réglage « Geste actif sur l'écran de verrouillage », **désactivé par défaut**.
+- Écran allumé mais verrouillé : réglage « Geste actif sur l'écran de verrouillage », **désactivé par défaut** (garde-fou d'écran de verrouillage actif par défaut).
 - Distribution : GitHub Releases + F-Droid. Pas de Play Store (politique Google stricte sur l'API d'accessibilité hors usage d'accessibilité).
 
 ## 3. Règles métier
@@ -225,8 +225,7 @@ Statut « service actif » côté app : état en mémoire publié par le service
 | `tap_count` | Enum | THREE |
 | `sensitivity_step` | Int (0..4) | 2 |
 | `haptic_enabled` | Boolean | true |
-| `gate_in_call` / `gate_pocket` / `gate_flat` | Boolean | true |
-| `active_on_lock_screen` (§16) | Boolean | false |
+| `gate_in_call` / `gate_pocket` / `gate_flat` / `gate_lock_screen` (§16) | Boolean | true |
 | `calibration` | Objet (seuil, bruit, maxGap, N calibré, date) | absent |
 | `onboarding_done` | Boolean | false |
 
