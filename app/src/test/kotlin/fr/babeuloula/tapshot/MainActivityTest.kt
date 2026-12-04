@@ -79,6 +79,8 @@ class MainActivityTest {
 
     @Test
     fun `offers to exclude an optimized app from the battery optimization, a step the user can skip`() {
+        // Le premier écran est choisi une fois : le service ne doit tourner qu'une fois l'activation affichée.
+        composeRule.waitUntilExactlyOneExists(hasText("Turn on the TapShot service"), TIMEOUT_MS)
         service.state.value = ServiceState.RUNNING
         composeRule.waitUntilExactlyOneExists(hasText("Keep TapShot running (optional)"), TIMEOUT_MS)
 
