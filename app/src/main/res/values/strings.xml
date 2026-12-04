@@ -10,6 +10,9 @@
     <string name="service_state_stopped">The TapShot service is turned on but Android has stopped it. Turn it off and on again in the accessibility settings.</string>
     <string name="service_state_disabled">The TapShot service is turned off: turn it on in the accessibility settings so the gesture can work.</string>
     <string name="home_open_activation">Turn the service on</string>
+    <string name="gesture_paused">The gesture is paused: turn it on to take screenshots by tapping the back.</string>
+    <string name="home_enabled">Gesture enabled</string>
+    <string name="home_tap_count">Number of taps</string>
     <!-- Parcours d'activation (SPEC §4.1). -->
     <string name="activation_title">Turn on the TapShot service</string>
     <string name="activation_why">Android lets an app take a screenshot only through an accessibility service. TapShot needs one, used for nothing else.</string>

@@ -94,7 +94,7 @@ class MainActivityTest {
         service.state.value = ServiceState.RUNNING
         composeRule.waitUntilExactlyOneExists(hasText("The gesture is active", substring = true), TIMEOUT_MS)
 
-        composeRule.onNodeWithText("Calibrate the gesture").performClick()
+        composeRule.onNodeWithText("Calibrate the gesture").performScrollTo().performClick()
 
         composeRule.onNodeWithText("Start").assertIsDisplayed()
         assertTrue(runBlocking { testMode.isActive().first() })

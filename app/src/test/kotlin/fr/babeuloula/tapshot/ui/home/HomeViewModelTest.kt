@@ -9,6 +9,8 @@ import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
 import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
+import fr.babeuloula.tapshot.domain.usecase.SetEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -29,7 +31,13 @@ class HomeViewModelTest {
     private val repository = FakeServiceStatusRepository()
     private val settings = FakeSettingsRepository()
     private val viewModel by lazy {
-        HomeViewModel(ObserveServiceState(repository), RefreshServiceState(repository), ObserveSettings(settings))
+        HomeViewModel(
+            ObserveServiceState(repository),
+            RefreshServiceState(repository),
+            ObserveSettings(settings),
+            SetEnabled(settings),
+            SetTapCount(settings),
+        )
     }
 
     @Test
@@ -58,6 +66,40 @@ class HomeViewModelTest {
             assertEquals(TapCount.THREE, viewModel.uiState.value!!.tapCount)
             assertTrue(viewModel.uiState.value!!.calibrationOutdated)
         }
+
+    @Test
+    fun `the main switch pauses the gesture and turns it back on`() =
+        runTest {
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+            repository.state.value = ServiceState.RUNNING
+
+            viewModel.onEvent(HomeEvent.ChangeEnabled(false))
+            assertFalse(settings.settings.value.enabled)
+            assertEquals(GestureStatus.PAUSED, viewModel.uiState.value!!.status)
+
+            viewModel.onEvent(HomeEvent.ChangeEnabled(true))
+            assertTrue(settings.settings.value.enabled)
+            assertEquals(GestureStatus.ACTIVE, viewModel.uiState.value!!.status)
+        }
+
+    @Test
+    fun `saves the number of taps`() =
+        runTest {
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+            viewModel.onEvent(HomeEvent.SelectTapCount(TapCount.TWO))
+
+            assertEquals(TapCount.TWO, settings.settings.value.tapCount)
+            assertEquals(TapCount.TWO, viewModel.uiState.value!!.tapCount)
+        }
+
+    @Test
+    fun `a service turned off or stopped wins over the pause in the status`() {
+        assertEquals(GestureStatus.SERVICE_DISABLED, HomeUiState(ServiceState.DISABLED, enabled = false).status)
+        assertEquals(GestureStatus.SERVICE_STOPPED, HomeUiState(ServiceState.STOPPED, enabled = false).status)
+        assertEquals(GestureStatus.PAUSED, HomeUiState(ServiceState.RUNNING, enabled = false).status)
+        assertEquals(GestureStatus.ACTIVE, HomeUiState(ServiceState.RUNNING, enabled = true).status)
+    }
 
     @Test
     fun `reads the state again when the screen comes back`() {
