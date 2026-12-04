@@ -91,6 +91,7 @@ Un `Flow` se teste avec Turbine (`flow.test { awaitItem() }`). Une collecte qui 
 - **Calibration (écran)** : `CalibrationViewModelTest` (parcours complet sur `FakeSensorStream` jusqu'à l'enregistrement, progression, taps en direct, échec puis recommencer, mode test tenu au premier plan, sortie en cours d'étape, vérification terminée conservée), `CalibrationScreenTest` (chaque étape, pluriels, boutons), `HomeViewModelTest` / `HomeScreenTest` (écran principal : carte d'état actif / en pause / service arrêté ou désactivé, interrupteur général, choix 2 / 3 taps, curseur de sensibilité à 5 crans, vibration, garde-fous activables (appel, poche, à plat, écran verrouillé), garde-fou sans capteur grisé et expliqué, état de la calibration, recalibrer après un changement de N, calibration et zone de test), `MainActivityTest` (accueil → calibration en mode test, retour qui le rend).
 - **Garde-fous disponibles** (`UnavailableGatesTest`) : tous disponibles avec tous les capteurs, poche indisponible sans proximité, à plat disponible sans gyroscope.
 - **À propos** : `AboutScreenTest` (version, licence, code source, confidentialité, permissions, langue selon la version d'Android, outils développeur en debug seulement, textes en français par `@Config(qualifiers = "fr")`), `AboutViewModelTest`, `AppInfoModuleTest` ; `SystemSettingsTest` (choix de langue, page web, sans navigateur).
+- **Tuile** : `TileUseCasesTest` (domaine : état selon le service et l'interrupteur, suivi en direct, bascule), `TileControllerTest`, `TileAppearanceTest`, `TileManifestTest` ; câblage vérifié à la main (§7).
 - **Zone de test** : `TryGestureTest` (domaine : taps, progression, geste, garde-fou bloquant, geste en pause, suivi des réglages, signal Z sur demande), `TestZoneViewModelTest` (écoute et mode test au premier plan seulement, points, geste reconnu et compté, garde-fou, séquence abandonnée, signal en debug seulement), `TestZoneScreenTest` (chaque état, chaque garde-fou nommé, graphe), `DebugDeveloperOptionsTest` (`src/testDebug`) et `ReleaseDeveloperOptionsTest` (`src/testRelease`).
 - **Activation** : `ActivationViewModelTest` (état affiché, retour et `onboarding_done` dès que le service tourne, une seule fois ; ouverture des réglages et de la fiche de l'app ; relecture au retour ; étape de la batterie seulement si TapShot est optimisé, relue au retour, passable), `ActivationScreenTest` (étape des paramètres restreints à partir d'Android 13 par `sdkInt`, présente sur l'API 34, absente sur l'API 29 ; étape de la batterie optimisée ou non), `SystemSettingsTest` (intent, fiche de l'app, liste des optimisations de la batterie, repli sur les réglages généraux), `AppViewModelTest` (premier écran selon `onboarding_done` et l'état du service, choisi une fois), `MainActivityTest` de bout en bout sur le vrai graphe Hilt avec un état de service simulé : activation au premier lancement, puis accueil tout seul quand le service tourne, ou étape de la batterie passée si TapShot est optimisé.
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
@@ -129,3 +130,19 @@ adb shell ls /sdcard/Pictures/Screenshots
 Attention : `uiautomator dump` passe par l'accessibilité et suspend les autres services le temps de son travail : TapShot se voit alors « arrêté ». Pour observer l'écran, préférer `adb exec-out screencap -p > ecran.png`.
 
 Résultat du 2026-12-04 (émulateur API 37) : service lié avec `capabilities=0` et `eventTypes=` vide ; 1 connexion aux capteurs écran allumé, 0 écran éteint ; 5 triples taps rejoués → 5 captures. Après un arrêt forcé de l'application, réactiver le service (Android ne le relie pas seul).
+
+### Tuile des réglages rapides (TS-32, ADR 0025)
+
+Le `TileService` n'est pas testable avec Robolectric : sa logique l'est (`TileControllerTest`, `TileAppearanceTest`, `TileUseCasesTest`, `TileManifestTest`), son câblage se vérifie à la main.
+
+```bash
+C=fr.babeuloula.tapshot/fr.babeuloula.tapshot.tile.TapShotTileService
+adb shell cmd statusbar add-tile $C          # ajoute la tuile aux réglages rapides
+adb shell cmd statusbar expand-settings      # ouvre les réglages rapides
+adb shell cmd statusbar click-tile $C        # appuie sur la tuile
+adb exec-out screencap -p > tuile.png
+```
+
+À vérifier : service actif et geste activé → tuile active « Geste actif » ; un appui → tuile inactive « En pause », et l'écran principal affiche « Le geste est en pause » ; un appui → de nouveau active. Service désactivé (`adb shell settings put secure enabled_accessibility_services null`) → tuile inactive « Service désactivé », un appui ouvre TapShot.
+
+Résultat du 2026-12-04 (émulateur API 37) : conforme. Juste après une réinstallation, attendre quelques secondes avant d'appuyer : le processus vient d'être tué.
