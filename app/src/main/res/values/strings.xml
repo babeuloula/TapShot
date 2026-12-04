@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">TapShot</string>
     <string name="app_tagline">Tap the back of your phone to take a screenshot.</string>
+    <!-- Textes du service d'accessibilité, lus dans les réglages d'accessibilité d'Android (SPEC §9). -->
+    <string name="a11y_service_summary">Takes a screenshot when you tap the back of your phone.</string>
+    <string name="a11y_service_description">TapShot uses this service for a single thing: asking Android to take a screenshot when you tap the back of your phone two or three times. It cannot read what is on your screen, it receives no accessibility event, and TapShot has no Internet access: nothing leaves your phone.</string>
 </resources>

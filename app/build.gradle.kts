@@ -53,6 +53,7 @@ dependencies {
     testImplementation(libs.junit4)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.test.core)
     // Builders, fakes et FixedClock du domaine (SPEC §10).
     testImplementation(testFixtures(project(":domain")))
     // Activité hôte des tests Compose d'un écran seul (createComposeRule), debug seulement.

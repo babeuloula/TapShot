@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    VIBRATE : la vibration du geste reconnu (AndroidHapticFeedback), permission normale accordée
+    d'office ; c'est la seule de l'application (SPEC §13), déclarée par le module qui s'en sert.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+</manifest>

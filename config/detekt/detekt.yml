@@ -30,8 +30,9 @@ style:
 complexity:
   LongParameterList:
     # Les builders de test (aTap(), stillNoise()…) ont un paramètre par propriété du modèle,
-    # tous avec une valeur par défaut : c'est leur raison d'être.
-    excludes: ['**/test/**', '**/testFixtures/**']
+    # tous avec une valeur par défaut : c'est leur raison d'être. Les fournisseurs Hilt (`di`)
+    # reprennent un à un les paramètres du constructeur qu'ils appellent.
+    excludes: ['**/test/**', '**/testFixtures/**', '**/di/**']
     # Les composables exposent, à la manière de Compose, des paramètres optionnels avec valeur par
     # défaut (modifier, rappels, états d'animation) : seuls les paramètres obligatoires comptent.
     ignoreDefaultParameters: true
