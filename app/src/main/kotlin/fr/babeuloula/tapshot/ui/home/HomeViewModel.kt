@@ -8,13 +8,19 @@ import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
 import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
+import fr.babeuloula.tapshot.domain.usecase.SetEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Accueil : dit tout de suite si le geste peut fonctionner (SPEC §4.2, §5.5). */
+/**
+ * Écran principal (SPEC §4.2) : dit tout de suite si le geste peut fonctionner, et règle l'essentiel :
+ * interrupteur général (le même état que la tuile), nombre de taps, calibration et zone de test.
+ */
 @HiltViewModel
 class HomeViewModel
     @Inject
@@ -22,12 +28,15 @@ class HomeViewModel
         observeServiceState: ObserveServiceState,
         private val refreshServiceState: RefreshServiceState,
         observeSettings: ObserveSettings,
+        private val setEnabled: SetEnabled,
+        private val setTapCount: SetTapCount,
     ) : ViewModel() {
         /** État de l'écran ; `null` tant que l'état du service et les réglages ne sont pas lus. */
         val uiState: StateFlow<HomeUiState?> =
             combine(observeServiceState(), observeSettings()) { service, settings ->
                 HomeUiState(
                     serviceState = service,
+                    enabled = settings.enabled,
                     tapCount = settings.tapCount,
                     calibrated = settings.calibration != null,
                     calibrationOutdated = settings.calibrationOutdated,
@@ -38,6 +47,8 @@ class HomeViewModel
         fun onEvent(event: HomeEvent) {
             when (event) {
                 HomeEvent.Resumed -> refreshServiceState()
+                is HomeEvent.ChangeEnabled -> viewModelScope.launch { setEnabled(event.enabled) }
+                is HomeEvent.SelectTapCount -> viewModelScope.launch { setTapCount(event.tapCount) }
             }
         }
 
@@ -48,22 +59,80 @@ class HomeViewModel
     }
 
 /**
- * État de l'accueil.
+ * État de l'écran principal.
  *
  * @property serviceState état du service d'accessibilité.
+ * @property enabled geste activé ; faux quand il est en pause.
  * @property tapCount nombre de taps du geste.
  * @property calibrated vrai quand une calibration est enregistrée.
  * @property calibrationOutdated vrai quand elle a été faite pour l'autre nombre de taps.
  */
 data class HomeUiState(
     val serviceState: ServiceState,
+    val enabled: Boolean = true,
     val tapCount: TapCount = TapCount.DEFAULT,
     val calibrated: Boolean = false,
     val calibrationOutdated: Boolean = false,
-)
+) {
+    /** Ce que la carte d'état annonce. */
+    val status: GestureStatus
+        get() =
+            when {
+                serviceState == ServiceState.DISABLED -> GestureStatus.SERVICE_DISABLED
+                serviceState == ServiceState.STOPPED -> GestureStatus.SERVICE_STOPPED
+                !enabled -> GestureStatus.PAUSED
+                else -> GestureStatus.ACTIVE
+            }
+}
 
-/** Événements de l'accueil. */
+/** État du geste, du point de vue de l'utilisateur (SPEC §4.2). */
+enum class GestureStatus {
+    /** Le service tourne et le geste est activé. */
+    ACTIVE,
+
+    /** Le service tourne mais le geste est en pause. */
+    PAUSED,
+
+    /** Le service est activé mais Android l'a arrêté. */
+    SERVICE_STOPPED,
+
+    /** Le service est désactivé. */
+    SERVICE_DISABLED,
+}
+
+/** Événements de l'écran principal. */
 sealed interface HomeEvent {
     /** L'écran revient au premier plan : l'utilisateur vient peut-être d'activer le service. */
     data object Resumed : HomeEvent
+
+    /**
+     * Active le geste ou le met en pause.
+     *
+     * @property enabled nouvel état du geste.
+     */
+    data class ChangeEnabled(
+        val enabled: Boolean,
+    ) : HomeEvent
+
+    /**
+     * Choisit le nombre de taps du geste.
+     *
+     * @property tapCount nombre de taps choisi.
+     */
+    data class SelectTapCount(
+        val tapCount: TapCount,
+    ) : HomeEvent
 }
+
+/**
+ * Destinations ouvertes depuis l'écran principal.
+ *
+ * @property onOpenActivation parcours d'activation du service.
+ * @property onOpenCalibration calibration du geste.
+ * @property onOpenTestZone zone de test.
+ */
+data class HomeNavigation(
+    val onOpenActivation: () -> Unit = {},
+    val onOpenCalibration: () -> Unit = {},
+    val onOpenTestZone: () -> Unit = {},
+)

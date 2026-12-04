@@ -2,15 +2,23 @@ package fr.babeuloula.tapshot.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,7 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -27,35 +35,30 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.babeuloula.tapshot.R
 import fr.babeuloula.tapshot.domain.model.ServiceState
+import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 
-/**
- * Accueil relié à son ViewModel : l'état du service est relu à chaque retour dans l'application.
- *
- * @param onOpenActivation ouvre le parcours d'activation, quand le service ne tourne pas.
- */
+/** Écran principal relié à son ViewModel ; l'état du service est relu à chaque retour au premier plan. */
 @Composable
 fun HomeRoute(
-    onOpenActivation: () -> Unit,
-    onOpenCalibration: () -> Unit,
-    onOpenTestZone: () -> Unit,
+    navigation: HomeNavigation,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onEvent(HomeEvent.Resumed) }
-    HomeScreen(state, onOpenActivation, onOpenCalibration, onOpenTestZone)
+    HomeScreen(state, viewModel::onEvent, navigation)
 }
 
 /**
- * Accueil provisoire de l'alpha : nom, rôle de l'application et état du service. L'activation
- * (epic 6) et l'écran principal (epic 8) prendront sa place.
+ * Écran principal (SPEC §4.2) : état du geste, interrupteur général, nombre de taps, calibration et
+ * zone de test. Sans état : tout vient de [state]. Rien ne s'affiche sous le titre tant que l'état n'est
+ * pas lu ([state] `null`).
  */
 @Composable
 fun HomeScreen(
     state: HomeUiState?,
-    onOpenActivation: () -> Unit,
-    onOpenCalibration: () -> Unit,
-    onOpenTestZone: () -> Unit,
+    onEvent: (HomeEvent) -> Unit,
+    navigation: HomeNavigation,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -64,26 +67,95 @@ fun HomeScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
             Text(
                 text = stringResource(R.string.app_tagline),
                 style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            state?.let { ServiceStateCard(it.serviceState) }
-            if (state != null && state.serviceState != ServiceState.RUNNING) {
+            if (state != null) {
+                StatusCard(state.status, navigation.onOpenActivation)
+                EnabledSwitch(state.enabled) { onEvent(HomeEvent.ChangeEnabled(it)) }
+                TapCountChoice(state.tapCount) { onEvent(HomeEvent.SelectTapCount(it)) }
+                CalibrationSection(state, navigation.onOpenCalibration)
+                OutlinedButton(onClick = navigation.onOpenTestZone, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_try))
+                }
+            }
+        }
+    }
+}
+
+/** Carte d'état : actif, en pause, ou service à (ré)activer avec le lien vers l'activation. */
+@Composable
+private fun StatusCard(
+    status: GestureStatus,
+    onOpenActivation: () -> Unit,
+) {
+    val colors =
+        when (status) {
+            GestureStatus.ACTIVE -> {
+                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            }
+
+            GestureStatus.PAUSED -> {
+                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            }
+
+            GestureStatus.SERVICE_STOPPED, GestureStatus.SERVICE_DISABLED -> {
+                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            }
+        }
+    Card(colors = colors, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(text = stringResource(status.label), style = MaterialTheme.typography.bodyLarge)
+            if (status == GestureStatus.SERVICE_STOPPED || status == GestureStatus.SERVICE_DISABLED) {
                 Button(onClick = onOpenActivation, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.home_open_activation))
                 }
             }
-            state?.let { CalibrationSection(it, onOpenCalibration) }
-            OutlinedButton(onClick = onOpenTestZone, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_try))
+        }
+    }
+}
+
+/** Interrupteur général : le même état que la tuile des réglages rapides (SPEC §4.2). */
+@Composable
+private fun EnabledSwitch(
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(stringResource(R.string.home_enabled), style = MaterialTheme.typography.titleMedium)
+        Switch(checked = enabled, onCheckedChange = null)
+    }
+}
+
+/** Choix 2 taps / 3 taps, en boutons segmentés Material 3. */
+@Composable
+private fun TapCountChoice(
+    selected: TapCount,
+    onSelect: (TapCount) -> Unit,
+) {
+    Text(stringResource(R.string.home_tap_count), style = MaterialTheme.typography.titleMedium)
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        TapCount.entries.forEachIndexed { index, tapCount ->
+            SegmentedButton(
+                selected = tapCount == selected,
+                onClick = { onSelect(tapCount) },
+                shape = SegmentedButtonDefaults.itemShape(index, TapCount.entries.size),
+            ) {
+                Text(pluralStringResource(R.plurals.tap_count, tapCount.taps, tapCount.taps))
             }
         }
     }
@@ -105,7 +177,6 @@ private fun CalibrationSection(
     Text(
         text = status,
         style = MaterialTheme.typography.bodyMedium,
-        textAlign = TextAlign.Center,
         color =
             if (state.calibrationOutdated) {
                 MaterialTheme.colorScheme.error
@@ -118,45 +189,28 @@ private fun CalibrationSection(
     }
 }
 
-@Composable
-private fun ServiceStateCard(state: ServiceState) {
-    val colors =
-        when (state) {
-            ServiceState.RUNNING -> {
-                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            }
-
-            ServiceState.STOPPED, ServiceState.DISABLED -> {
-                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-            }
-        }
-    Card(colors = colors, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(state.label),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(16.dp),
-        )
-    }
-}
-
-/** Message de chaque état du service. */
-private val ServiceState.label: Int
+/** Message de chaque état du geste. */
+private val GestureStatus.label: Int
     get() =
         when (this) {
-            ServiceState.RUNNING -> R.string.service_state_running
-            ServiceState.STOPPED -> R.string.service_state_stopped
-            ServiceState.DISABLED -> R.string.service_state_disabled
+            GestureStatus.ACTIVE -> R.string.service_state_running
+            GestureStatus.PAUSED -> R.string.gesture_paused
+            GestureStatus.SERVICE_STOPPED -> R.string.service_state_stopped
+            GestureStatus.SERVICE_DISABLED -> R.string.service_state_disabled
         }
 
 @PreviewLightDark
 @Composable
 private fun HomeScreenPreview() {
     TapShotTheme(dynamicColor = false) {
-        HomeScreen(
-            HomeUiState(ServiceState.STOPPED),
-            onOpenActivation = {},
-            onOpenCalibration = {},
-            onOpenTestZone = {},
-        )
+        HomeScreen(HomeUiState(ServiceState.RUNNING, calibrated = true), onEvent = {}, navigation = HomeNavigation())
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun HomeScreenServiceOffPreview() {
+    TapShotTheme(dynamicColor = false) {
+        HomeScreen(HomeUiState(ServiceState.DISABLED), onEvent = {}, navigation = HomeNavigation())
     }
 }
