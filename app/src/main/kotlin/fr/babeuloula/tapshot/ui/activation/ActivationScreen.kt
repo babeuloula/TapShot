@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,8 +33,8 @@ import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 
 /**
- * Parcours d'activation relié à son ViewModel : ouvre les réglages d'accessibilité, relit l'état du
- * service au retour, et appelle [onActivated] dès que le service tourne.
+ * Parcours d'activation relié à son ViewModel : ouvre les réglages d'Android, relit l'état au
+ * retour, et appelle [onActivated] à la fin du parcours.
  */
 @Composable
 fun ActivationRoute(
@@ -56,6 +57,10 @@ fun ActivationRoute(
                     context.openAppDetails()
                 }
 
+                ActivationEffect.OpenBatterySettings -> {
+                    context.openBatteryOptimizationSettings()
+                }
+
                 ActivationEffect.Activated -> {
                     onActivated()
                 }
@@ -66,8 +71,8 @@ fun ActivationRoute(
 }
 
 /**
- * Activation du service (SPEC §4.1) : pourquoi l'accessibilité, ce que TapShot ne fait pas, et le
- * chemin vers les réglages. Sans état : tout vient de [state].
+ * Parcours d'activation (SPEC §4.1) : activation du service, puis, s'il le faut, l'étape facultative
+ * de la batterie. Sans état : tout vient de [state].
  *
  * @param sdkInt version d'Android, injectable pour les tests ; celle du téléphone par défaut. À partir
  * d'Android 13, l'écran ajoute l'étape des paramètres restreints.
@@ -89,29 +94,74 @@ fun ActivationScreen(
                     .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.activation_title), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.activation_why), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.activation_promises_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.activation_promise_screen), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.activation_promise_network), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.activation_promise_permissions), style = MaterialTheme.typography.bodyMedium)
-            if (restrictsAccessibilitySettings(sdkInt)) {
-                RestrictedSettingsStep(onOpenAppDetails = { onEvent(ActivationEvent.OpenAppDetails) })
+            when (state.step) {
+                ActivationStep.SERVICE -> ServiceStep(state, onEvent, sdkInt)
+                ActivationStep.BATTERY -> BatteryStep(state.batteryExempt, onEvent)
             }
-            Text(stringResource(R.string.activation_steps), style = MaterialTheme.typography.bodyMedium)
-            if (state.serviceState == ServiceState.STOPPED) {
-                Text(
-                    stringResource(R.string.activation_stopped),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            Button(
-                onClick = { onEvent(ActivationEvent.OpenAccessibilitySettings) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.activation_open_settings))
-            }
+        }
+    }
+}
+
+/** Activation du service : pourquoi, ce que TapShot ne fait pas, et le chemin vers les réglages. */
+@Composable
+private fun ServiceStep(
+    state: ActivationUiState,
+    onEvent: (ActivationEvent) -> Unit,
+    sdkInt: Int,
+) {
+    Text(stringResource(R.string.activation_title), style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.activation_why), style = MaterialTheme.typography.bodyLarge)
+    Text(stringResource(R.string.activation_promises_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.activation_promise_screen), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(R.string.activation_promise_network), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(R.string.activation_promise_permissions), style = MaterialTheme.typography.bodyMedium)
+    if (restrictsAccessibilitySettings(sdkInt)) {
+        RestrictedSettingsStep(onOpenAppDetails = { onEvent(ActivationEvent.OpenAppDetails) })
+    }
+    Text(stringResource(R.string.activation_steps), style = MaterialTheme.typography.bodyMedium)
+    if (state.serviceState == ServiceState.STOPPED) {
+        Text(
+            stringResource(R.string.activation_stopped),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+    Button(
+        onClick = { onEvent(ActivationEvent.OpenAccessibilitySettings) },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(R.string.activation_open_settings))
+    }
+}
+
+/**
+ * Étape facultative de la batterie (SPEC §4.1, §14) : un constructeur agressif peut arrêter le
+ * service d'une app optimisée. On ouvre la liste d'Android sans demander
+ * `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ; l'état est relu au retour.
+ */
+@Composable
+private fun BatteryStep(
+    exempt: Boolean,
+    onEvent: (ActivationEvent) -> Unit,
+) {
+    Text(stringResource(R.string.battery_title), style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.battery_why), style = MaterialTheme.typography.bodyLarge)
+    Text(
+        stringResource(if (exempt) R.string.battery_state_exempt else R.string.battery_state_optimized),
+        style = MaterialTheme.typography.titleMedium,
+        color = if (exempt) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+    )
+    if (exempt) {
+        Button(onClick = { onEvent(ActivationEvent.LeaveBatteryStep) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.battery_continue))
+        }
+    } else {
+        Text(stringResource(R.string.battery_steps), style = MaterialTheme.typography.bodyMedium)
+        Button(onClick = { onEvent(ActivationEvent.OpenBatterySettings) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.battery_open_settings))
+        }
+        TextButton(onClick = { onEvent(ActivationEvent.LeaveBatteryStep) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.battery_skip))
         }
     }
 }
@@ -158,5 +208,13 @@ internal fun restrictsAccessibilitySettings(sdkInt: Int): Boolean = sdkInt >= Bu
 private fun ActivationScreenPreview() {
     TapShotTheme(dynamicColor = false) {
         ActivationScreen(ActivationUiState(ServiceState.DISABLED), onEvent = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BatteryStepPreview() {
+    TapShotTheme(dynamicColor = false) {
+        ActivationScreen(ActivationUiState(ServiceState.RUNNING, ActivationStep.BATTERY), onEvent = {})
     }
 }

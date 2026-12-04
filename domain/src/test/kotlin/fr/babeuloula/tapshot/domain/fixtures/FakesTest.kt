@@ -84,6 +84,14 @@ class FakesTest {
     }
 
     @Test
+    fun `the fake battery optimization status counts its reads`() {
+        val status = FakeBatteryOptimizationStatus(exempt = true)
+
+        assertTrue(status.isExempt())
+        assertEquals(1, status.reads)
+    }
+
+    @Test
     fun `the recording feedbacks keep the order of their calls`() =
         runTest {
             val log = FeedbackLog()

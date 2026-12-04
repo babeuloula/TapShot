@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +27,15 @@ class SystemSettingsTest {
         val intent = shadowOf(application).nextStartedActivity
         assertEquals(Settings.ACTION_ACCESSIBILITY_SETTINGS, intent.action)
         assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+    }
+
+    @Test
+    fun `opens the battery optimization list without asking for a permission`() {
+        application.openBatteryOptimizationSettings()
+
+        val intent = shadowOf(application).nextStartedActivity
+        assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, intent.action)
+        assertNull(intent.data)
     }
 
     @Test

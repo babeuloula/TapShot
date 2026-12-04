@@ -28,4 +28,13 @@
     <string name="activation_restricted_step_allow">Choose “Allow restricted settings” and confirm, then turn TapShot on.</string>
     <string name="activation_step_number">%1$d.</string>
     <string name="activation_open_app_details">Open the TapShot app info</string>
+    <!-- Étape facultative de la batterie (SPEC §4.1). -->
+    <string name="battery_title">Keep TapShot running (optional)</string>
+    <string name="battery_why">To save battery, some phones stop the services of the apps they optimize. Excluding TapShot from the battery optimization keeps the gesture working. The gesture listens to the sensors only while the screen is on.</string>
+    <string name="battery_state_optimized">TapShot is still optimized.</string>
+    <string name="battery_state_exempt">TapShot is no longer optimized.</string>
+    <string name="battery_steps">In the list, show all apps, choose TapShot, then “Don\'t optimize” (or “Unrestricted”), and come back to TapShot.</string>
+    <string name="battery_open_settings">Open the battery optimization</string>
+    <string name="battery_skip">Skip this step</string>
+    <string name="battery_continue">Continue</string>
 </resources>

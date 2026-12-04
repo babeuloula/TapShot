@@ -150,12 +150,14 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 | `SettingsRepository` | Réglages enregistrés, lus et modifiés | `DataStoreSettingsRepository` (`:data`) |
 | `GestureAction` | Action du geste (capture d'écran) | `ScreenshotAction` (`:app`) |
 | `HapticFeedback` | Vibration du geste reconnu | `AndroidHapticFeedback` (`:data`) |
+| `BatteryOptimizationStatus` | TapShot exclu ou non de l'optimisation de la batterie (ADR 0021) | `AndroidBatteryOptimizationStatus` (`:data`) |
 
 ### Use cases (`domain/usecase`)
 
 | Use case | Rôle |
 |---|---|
 | `CompleteOnboarding` | Note que l'activation a abouti une fois (`onboarding_done`) |
+| `IsExemptFromBatteryOptimization` | Dit si TapShot est exclu de l'optimisation de la batterie, lu à l'instant (ADR 0021) |
 | `ObserveServiceState`, `RefreshServiceState` | État du service d'accessibilité, relu au retour dans l'application (ADR 0019) |
 | `ObserveSettings`, `SetEnabled`, `SetTapCount`, `SetSensitivity`, `SetHapticEnabled`, `SetGateEnabled`, `SaveCalibration` | Lecture et modification des réglages (SPEC §6) |
 | `RunGestureDetection` | Écoute les capteurs tant que le geste est activé et l'écran allumé, relance la détection à chaque changement de réglage, répond au geste ; renvoie tous les événements (ADR 0011) |
@@ -176,7 +178,7 @@ Des signaux fonctions du temps qui s'additionnent (`stillNoise(2.seconds) + aTap
 
 ### État du téléphone (`data/device`, ADR 0014)
 
-`AndroidDeviceStateProvider` lit l'appel en cours dans `AudioManager.mode` (sonnerie, appel, VoIP…) et l'écran de verrouillage dans `KeyguardManager`, sans permission. `AndroidScreenStateMonitor` émet `PowerManager.isInteractive` puis suit `SCREEN_ON` / `SCREEN_OFF` par un récepteur dynamique, non exporté, enregistré le temps de la collecte.
+`AndroidDeviceStateProvider` lit l'appel en cours dans `AudioManager.mode` (sonnerie, appel, VoIP…) et l'écran de verrouillage dans `KeyguardManager`, sans permission. `AndroidBatteryOptimizationStatus` lit `PowerManager.isIgnoringBatteryOptimizations` pour le paquet de l'application, sans permission. `AndroidScreenStateMonitor` émet `PowerManager.isInteractive` puis suit `SCREEN_ON` / `SCREEN_OFF` par un récepteur dynamique, non exporté, enregistré le temps de la collecte.
 
 Câblage Hilt : `data/di/DeviceModule`, `data/di/SettingsModule` (DataStore unique), `data/di/SensorModule` lie `SensorStream` à `AndroidSensorStream` et fournit le `SensorManager`.
 
@@ -204,4 +206,4 @@ Android ──lie──► TapShotAccessibilityService ──relaie──► Ges
 
 ## 11. Interface
 
-Une seule activité, `MainActivity` (`@AndroidEntryPoint`). Chaque écran vit dans `ui/<écran>` : un `XxxScreen` sans état (aperçus, tests UI), un `XxxViewModel` (`@HiltViewModel`) qui ne connaît que des use cases (fournis par `di/DomainModule`) et expose un `XxxUiState` immuable, et un `XxxRoute` qui les relie (SPEC §5.4). Navigation Compose à routes typées (`ui/navigation`, ADR 0020) : `HomeDestination`, `ActivationDestination`. `AppViewModel` choisit le premier écran une seule fois : l'activation tant qu'elle n'a jamais abouti et que le service ne tourne pas, sinon l'accueil. L'activation (`ui/activation`) ouvre les réglages d'accessibilité (à partir d'Android 13, elle guide d'abord vers « Autoriser les paramètres restreints » depuis la fiche de l'app, `ACTION_APPLICATION_DETAILS_SETTINGS`) et cède la place à l'accueil dès que le service tourne ; l'accueil provisoire (`ui/home`) affiche l'état du service et propose l'activation s'il ne tourne pas.
+Une seule activité, `MainActivity` (`@AndroidEntryPoint`). Chaque écran vit dans `ui/<écran>` : un `XxxScreen` sans état (aperçus, tests UI), un `XxxViewModel` (`@HiltViewModel`) qui ne connaît que des use cases (fournis par `di/DomainModule`) et expose un `XxxUiState` immuable, et un `XxxRoute` qui les relie (SPEC §5.4). Navigation Compose à routes typées (`ui/navigation`, ADR 0020) : `HomeDestination`, `ActivationDestination`. `AppViewModel` choisit le premier écran une seule fois : l'activation tant qu'elle n'a jamais abouti et que le service ne tourne pas, sinon l'accueil. L'activation (`ui/activation`) ouvre les réglages d'accessibilité (à partir d'Android 13, elle guide d'abord vers « Autoriser les paramètres restreints » depuis la fiche de l'app, `ACTION_APPLICATION_DETAILS_SETTINGS`) puis, dès que le service tourne, cède la place à l'accueil, sauf si TapShot est encore soumis à l'optimisation de la batterie : une étape facultative propose alors de l'en exclure (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`, sans permission, ADR 0021) ; l'accueil provisoire (`ui/home`) affiche l'état du service et propose l'activation s'il ne tourne pas.
