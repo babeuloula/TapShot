@@ -4,7 +4,13 @@ Application Android qui prend une **capture d'écran quand on tape 2 ou 3 fois a
 
 > Projet en cours de développement (version alpha). La spécification complète est dans [`SPEC.md`](SPEC.md).
 
-## Prérequis
+## Installer
+
+Télécharger le dernier `tapshot-vX.Y.Z.apk` depuis la [page des releases](https://github.com/babeuloula/TapShot/releases), l'ouvrir sur le téléphone (Android 10 ou plus) et autoriser l'installation depuis cette source, puis activer le service (ci-dessous). Publier une release : [`docs/release.md`](docs/release.md).
+
+## Construire
+
+### Prérequis
 
 - **JDK 17**. Sur macOS avec Homebrew : `brew install openjdk@17`, puis `export JAVA_HOME=/opt/homebrew/opt/openjdk@17`.
 - **SDK Android** (installé avec [Android Studio](https://developer.android.com/studio)). Le fichier `local.properties`, non commité, indique son emplacement : `sdk.dir=/Users/<vous>/Library/Android/sdk`.
@@ -12,7 +18,7 @@ Application Android qui prend une **capture d'écran quand on tape 2 ou 3 fois a
 
 Gradle est fourni par le wrapper (`./gradlew`) : rien d'autre à installer.
 
-## Construire
+### Commandes
 
 ```bash
 ./gradlew assembleDebug   # APK de développement dans app/build/outputs/apk/debug/

@@ -31,3 +31,4 @@ Pour en ajouter une : copier [`0000-template.md`](0000-template.md) sous le num�
 | [0023](0023-calibration-flow-and-test-mode.md) | Parcours de calibration et mode test du service | TS-24 |
 | [0024](0024-test-zone.md) | Zone de test | TS-25 |
 | [0025](0025-quick-settings-tile.md) | Tuile des réglages rapides | TS-32 |
+| [0026](0026-signed-release-workflow.md) | Release signée publiée par la CI | TS-34 |
