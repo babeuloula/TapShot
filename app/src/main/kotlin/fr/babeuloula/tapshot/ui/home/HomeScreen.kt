@@ -18,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -34,9 +37,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.babeuloula.tapshot.R
+import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
+import kotlin.math.roundToInt
 
 /** Écran principal relié à son ViewModel ; l'état du service est relu à chaque retour au premier plan. */
 @Composable
@@ -81,6 +86,7 @@ fun HomeScreen(
                 StatusCard(state.status, navigation.onOpenActivation)
                 EnabledSwitch(state.enabled) { onEvent(HomeEvent.ChangeEnabled(it)) }
                 TapCountChoice(state.tapCount) { onEvent(HomeEvent.SelectTapCount(it)) }
+                SensitivitySlider(state.sensitivity) { onEvent(HomeEvent.SelectSensitivity(it)) }
                 CalibrationSection(state, navigation.onOpenCalibration)
                 OutlinedButton(onClick = navigation.onOpenTestZone, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.home_try))
@@ -158,6 +164,34 @@ private fun TapCountChoice(
                 Text(pluralStringResource(R.plurals.tap_count, tapCount.taps, tapCount.taps))
             }
         }
+    }
+}
+
+/**
+ * Curseur de sensibilité à cinq crans (SPEC §3.4) : vers la droite, plus sensible (seuil plus bas,
+ * ADR 0008). Seul un changement de cran est transmis, pas chaque position du doigt.
+ */
+@Composable
+private fun SensitivitySlider(
+    sensitivity: Sensitivity,
+    onSelect: (Sensitivity) -> Unit,
+) {
+    val description =
+        stringResource(R.string.home_sensitivity_step, sensitivity.step + 1, Sensitivity.MAX_STEP + 1)
+    Text(stringResource(R.string.home_sensitivity), style = MaterialTheme.typography.titleMedium)
+    Slider(
+        value = sensitivity.step.toFloat(),
+        onValueChange = { value ->
+            val step = value.roundToInt()
+            if (step != sensitivity.step) onSelect(Sensitivity(step))
+        },
+        valueRange = Sensitivity.MIN_STEP.toFloat()..Sensitivity.MAX_STEP.toFloat(),
+        steps = Sensitivity.MAX_STEP - Sensitivity.MIN_STEP - 1,
+        modifier = Modifier.semantics { stateDescription = description },
+    )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(R.string.home_sensitivity_low), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.home_sensitivity_high), style = MaterialTheme.typography.bodySmall)
     }
 }
 

@@ -66,7 +66,7 @@ La médiane plutôt que le maximum : les taps sur une table sont brefs et ne la 
 
 ## 6. Sensibilité
 
-Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008). Il s'applique au seuil calibré, sans refaire la calibration.
+Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008). Il s'applique au seuil calibré, sans refaire la calibration, et le service le prend en compte aussitôt (la détection repart avec la nouvelle configuration). Réglé par le curseur de l'écran principal ; testé sur le pipeline avec chaque cran (un geste de pic ≈ 3,1 m/s² passe à partir du cran du milieu).
 
 ### Calibration (`CalibrationCalculator`, ADR 0022)
 

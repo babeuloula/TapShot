@@ -18,6 +18,7 @@ import fr.babeuloula.tapshot.domain.model.GestureEvent.GestureBlocked
 import fr.babeuloula.tapshot.domain.model.GestureEvent.GestureDetected
 import fr.babeuloula.tapshot.domain.model.GestureEvent.SequenceProgress
 import fr.babeuloula.tapshot.domain.model.GestureEvent.TapCandidate
+import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.TapCount
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.toList
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.ValueSource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -52,6 +54,21 @@ class GesturePipelineTest {
             val events = run(aGesture(count = 3, gap = 440.milliseconds), DetectionConfig(tapCount = TapCount.THREE))
 
             assertEquals(1, events.filterIsInstance<GestureDetected>().size)
+        }
+
+    /**
+     * Un geste moyen (pic filtré ≈ 3,1 m/s²) contre le seuil par défaut (3 m/s²) multiplié par chaque cran :
+     * 4,2 / 3,6 / 3 / 2,55 / 2,1 (ADR 0008). Il passe à partir du cran du milieu.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = [0, 1, 2, 3, 4])
+    fun `each sensitivity step moves the threshold`(step: Int) =
+        runTest {
+            val config = DetectionConfig(tapCount = TapCount.TWO, sensitivity = Sensitivity(step))
+
+            val detected = run(aGesture(count = 2, amplitude = 3.3f), config).filterIsInstance<GestureDetected>()
+
+            assertEquals(if (step >= Sensitivity.DEFAULT.step) 1 else 0, detected.size)
         }
 
     @Test

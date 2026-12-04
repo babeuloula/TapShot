@@ -4,12 +4,14 @@ import fr.babeuloula.tapshot.MainDispatcherRule
 import fr.babeuloula.tapshot.domain.fixtures.FakeServiceStatusRepository
 import fr.babeuloula.tapshot.domain.fixtures.FakeSettingsRepository
 import fr.babeuloula.tapshot.domain.model.CalibrationResult
+import fr.babeuloula.tapshot.domain.model.Sensitivity
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
 import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
 import fr.babeuloula.tapshot.domain.usecase.SetEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
 import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -37,6 +39,7 @@ class HomeViewModelTest {
             ObserveSettings(settings),
             SetEnabled(settings),
             SetTapCount(settings),
+            SetSensitivity(settings),
         )
     }
 
@@ -91,6 +94,18 @@ class HomeViewModelTest {
 
             assertEquals(TapCount.TWO, settings.settings.value.tapCount)
             assertEquals(TapCount.TWO, viewModel.uiState.value!!.tapCount)
+        }
+
+    @Test
+    fun `saves the sensitivity`() =
+        runTest {
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+            assertEquals(Sensitivity.DEFAULT, viewModel.uiState.value!!.sensitivity)
+
+            viewModel.onEvent(HomeEvent.SelectSensitivity(Sensitivity(4)))
+
+            assertEquals(Sensitivity(4), settings.settings.value.sensitivity)
+            assertEquals(Sensitivity(4), viewModel.uiState.value!!.sensitivity)
         }
 
     @Test
