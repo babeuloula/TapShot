@@ -9,12 +9,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -35,11 +37,12 @@ import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 @Composable
 fun HomeRoute(
     onOpenActivation: () -> Unit,
+    onOpenCalibration: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onEvent(HomeEvent.Resumed) }
-    HomeScreen(state, onOpenActivation)
+    HomeScreen(state, onOpenActivation, onOpenCalibration)
 }
 
 /**
@@ -50,6 +53,7 @@ fun HomeRoute(
 fun HomeScreen(
     state: HomeUiState?,
     onOpenActivation: () -> Unit,
+    onOpenCalibration: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -75,7 +79,37 @@ fun HomeScreen(
                     Text(stringResource(R.string.home_open_activation))
                 }
             }
+            state?.let { CalibrationSection(it, onOpenCalibration) }
         }
+    }
+}
+
+/** Où en est la calibration, et le bouton pour la (re)faire (SPEC §3.4). */
+@Composable
+private fun CalibrationSection(
+    state: HomeUiState,
+    onOpenCalibration: () -> Unit,
+) {
+    val taps = pluralStringResource(R.plurals.tap_count, state.tapCount.taps, state.tapCount.taps)
+    val status =
+        when {
+            state.calibrationOutdated -> stringResource(R.string.home_calibration_outdated, taps)
+            state.calibrated -> stringResource(R.string.home_calibration_done, taps)
+            else -> stringResource(R.string.home_calibration_none)
+        }
+    Text(
+        text = status,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+        color =
+            if (state.calibrationOutdated) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+    )
+    OutlinedButton(onClick = onOpenCalibration, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(if (state.calibrated) R.string.home_recalibrate else R.string.home_calibrate))
     }
 }
 
@@ -113,6 +147,6 @@ private val ServiceState.label: Int
 @Composable
 private fun HomeScreenPreview() {
     TapShotTheme(dynamicColor = false) {
-        HomeScreen(HomeUiState(ServiceState.STOPPED), onOpenActivation = {})
+        HomeScreen(HomeUiState(ServiceState.STOPPED), onOpenActivation = {}, onOpenCalibration = {})
     }
 }

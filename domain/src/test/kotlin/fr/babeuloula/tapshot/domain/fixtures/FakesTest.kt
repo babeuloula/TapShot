@@ -1,5 +1,6 @@
 package fr.babeuloula.tapshot.domain.fixtures
 
+import app.cash.turbine.test
 import fr.babeuloula.tapshot.domain.gate.GateContext
 import fr.babeuloula.tapshot.domain.model.DeviceState
 import fr.babeuloula.tapshot.domain.model.GateId
@@ -82,6 +83,23 @@ class FakesTest {
         assertTrue(provider.current().isInCall)
         assertEquals(1, provider.reads)
     }
+
+    @Test
+    fun `the fake test mode is active while at least one screen holds it`() =
+        runTest {
+            val testMode = FakeTestMode()
+
+            testMode.isActive().test {
+                assertFalse(awaitItem())
+                testMode.enter()
+                assertTrue(awaitItem())
+                testMode.enter()
+                testMode.leave()
+                expectNoEvents()
+                testMode.leave()
+                assertFalse(awaitItem())
+            }
+        }
 
     @Test
     fun `the fake battery optimization status counts its reads`() {

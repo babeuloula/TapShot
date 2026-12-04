@@ -80,6 +80,8 @@ Deux enregistrements : le téléphone immobile en main, puis 5 fois le geste.
 | Seuil | max(bruit × 4, 0,6 × 20e centile des amplitudes, rang le plus proche) |
 | `maxGap` | plus grand intervalle de pic à pic × 1,3, borné à [250, 700] ms |
 
+Étapes à l'écran (`RunCalibration`, ADR 0023) : 3 s d'immobilité (horodatages des capteurs) ; gestes comptés en direct, fin quand le 5e geste est fini (700 ms sans tap) ou au bout de 30 s ; vérification par `GesturePipeline` avec la configuration calibrée, sans garde-fou, sur 3 essais (un essai = une séquence commencée, finie par un geste reconnu ou abandonnée). Pendant la calibration, le service est en mode test : il reconnaît le geste sans y répondre.
+
 ## 7. Enregistrer une trace
 
 1. Installer la version **debug** (`./gradlew installDebug`) : elle ajoute une icône « TapShot traces ».

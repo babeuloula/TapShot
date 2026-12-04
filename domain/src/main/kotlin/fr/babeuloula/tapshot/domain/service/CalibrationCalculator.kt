@@ -9,6 +9,7 @@ import fr.babeuloula.tapshot.domain.model.TapCount
 import java.time.Clock
 import kotlin.math.ceil
 import kotlin.math.sqrt
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
 
 /**
@@ -40,10 +41,17 @@ class CalibrationCalculator(
         stillSamples: List<SensorSample>,
         gestureSamples: List<SensorSample>,
         tapCount: TapCount,
+    ): CalibrationOutcome = calculate(noiseFloor(stillSamples), gestureSamples, tapCount)
+
+    /** Calibre le geste de [tapCount] taps à partir d'un bruit de fond déjà mesuré ([noiseFloor]). */
+    fun calculate(
+        noiseFloor: Float,
+        gestureSamples: List<SensorSample>,
+        tapCount: TapCount,
     ): CalibrationOutcome {
-        val noiseFloor = noiseFloor(stillSamples)
-        val detectionThreshold = maxOf(noiseFloor * NOISE_FACTOR, MIN_TAP_AMPLITUDE)
-        val gestures = gestures(detectTaps(gestureSamples, detectionThreshold)).filter { it.size == tapCount.taps }
+        val detector = tapDetector(noiseFloor)
+        val taps = gestureSamples.mapNotNull { detector.onSample(it) }
+        val gestures = gestures(taps).filter { it.size == tapCount.taps }
         if (gestures.size < MIN_GESTURES) return CalibrationOutcome.NotEnoughGestures(gestures.size, MIN_GESTURES)
 
         val amplitudes = gestures.flatten().map { it.amplitude }
@@ -62,10 +70,10 @@ class CalibrationCalculator(
     }
 
     /**
-     * Écart-type du signal filtré, après [FILTER_WARM_UP_NANOS] : le filtre part de la première
+     * Bruit de fond du téléphone immobile [samples] : écart-type du signal filtré, après [FILTER_WARM_UP_NANOS] : le filtre part de la première
      * mesure et met quelques constantes de temps à s'en détacher. Jamais sous [MIN_NOISE_FLOOR].
      */
-    private fun noiseFloor(samples: List<SensorSample>): Float {
+    fun noiseFloor(samples: List<SensorSample>): Float {
         val filter = HighPassFilter(DetectionConfig().highPassCutoffHz)
         val accelerations = samples.filter { it.type == SensorType.ACCELEROMETER }
         val warmUpEnd = (accelerations.firstOrNull()?.timestampNanos ?: 0L) + FILTER_WARM_UP_NANOS
@@ -78,18 +86,16 @@ class CalibrationCalculator(
         return maxOf(measured, MIN_NOISE_FLOOR)
     }
 
-    /** Taps détectés avec le seuil bas [threshold], la sensibilité neutre et tous les autres critères. */
-    private fun detectTaps(
-        samples: List<SensorSample>,
-        threshold: Float,
-    ): List<DetectedTap> {
-        val detector = TapCandidateDetector(DetectionConfig(threshold = threshold))
-        return samples.mapNotNull { detector.onSample(it) }
-    }
+    /**
+     * Détecteur des taps de la calibration : seuil bas tiré de [noiseFloor], sensibilité neutre et tous
+     * les autres critères d'un tap. Il sert aussi à compter les taps en direct pendant l'étape des gestes.
+     */
+    fun tapDetector(noiseFloor: Float): TapCandidateDetector =
+        TapCandidateDetector(DetectionConfig(threshold = maxOf(noiseFloor * NOISE_FACTOR, MIN_TAP_AMPLITUDE)))
 
     /** Regroupe les taps en gestes : un intervalle plus long que tout `maxGap` possible en commence un autre. */
     private fun gestures(taps: List<DetectedTap>): List<List<DetectedTap>> {
-        val longestGap = DetectionConfig.MAX_GAP_RANGE.endInclusive.inWholeNanoseconds
+        val longestGap = GESTURE_SPLIT.inWholeNanoseconds
         val gestures = mutableListOf<MutableList<DetectedTap>>()
         taps.forEach { tap ->
             val current = gestures.lastOrNull()
@@ -106,6 +112,9 @@ class CalibrationCalculator(
     companion object {
         /** Gestes demandés à l'utilisateur. */
         const val CALIBRATION_GESTURES: Int = 5
+
+        /** Silence qui sépare deux gestes : plus long que tout `maxGap` possible. */
+        val GESTURE_SPLIT: Duration = DetectionConfig.MAX_GAP_RANGE.endInclusive
 
         /** Gestes complets nécessaires pour calibrer. */
         const val MIN_GESTURES: Int = 3

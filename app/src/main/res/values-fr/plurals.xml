@@ -1,7 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <plurals name="tap_count" tools:ignore="UnusedResources">
+<resources>
+    <plurals name="tap_count">
         <item quantity="one">%d tap</item>
         <item quantity="other">%d taps</item>
+    </plurals>
+    <plurals name="calibration_gestures_title">
+        <item quantity="one">Faites le geste, %1$s au dos, %2$d fois</item>
+        <item quantity="other">Faites le geste, %1$s au dos, %2$d fois</item>
+    </plurals>
+    <plurals name="calibration_taps_detected">
+        <item quantity="one">%d tap détecté</item>
+        <item quantity="other">%d taps détectés</item>
+    </plurals>
+    <plurals name="calibration_verify_hint">
+        <item quantity="one">Faites le geste %d fois.</item>
+        <item quantity="other">Faites le geste %d fois.</item>
+    </plurals>
+    <plurals name="calibration_verify_score">
+        <item quantity="one">%1$d essai reconnu sur %2$d</item>
+        <item quantity="other">%1$d essais reconnus sur %2$d</item>
+    </plurals>
+    <plurals name="calibration_failed">
+        <item quantity="one">%1$d geste complet sur les %2$d nécessaires. Tapez plus franchement, au même rythme à chaque fois.</item>
+        <item quantity="other">%1$d gestes complets sur les %2$d nécessaires. Tapez plus franchement, au même rythme à chaque fois.</item>
     </plurals>
 </resources>

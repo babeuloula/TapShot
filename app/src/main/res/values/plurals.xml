@@ -1,12 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!--
         Nombre de taps du geste (SPEC §3.3, §9) : jamais de concaténation, toujours getQuantityString
-        (pluralStringResource en Compose). Utilisé par le choix 2 ou 3 taps de l'écran principal (epic 8) ;
-        d'ici là, seuls les tests le lisent.
+        (pluralStringResource en Compose).
     -->
-    <plurals name="tap_count" tools:ignore="UnusedResources">
+    <plurals name="tap_count">
         <item quantity="one">%d tap</item>
         <item quantity="other">%d taps</item>
+    </plurals>
+    <!-- Calibration (SPEC §3.4, §4.3). -->
+    <plurals name="calibration_gestures_title">
+        <item quantity="one">Do the gesture, %1$s on the back, %2$d time</item>
+        <item quantity="other">Do the gesture, %1$s on the back, %2$d times</item>
+    </plurals>
+    <plurals name="calibration_taps_detected">
+        <item quantity="one">%d tap detected</item>
+        <item quantity="other">%d taps detected</item>
+    </plurals>
+    <plurals name="calibration_verify_hint">
+        <item quantity="one">Do the gesture %d time.</item>
+        <item quantity="other">Do the gesture %d times.</item>
+    </plurals>
+    <plurals name="calibration_verify_score">
+        <item quantity="one">%1$d of %2$d attempts recognized</item>
+        <item quantity="other">%1$d of %2$d attempts recognized</item>
+    </plurals>
+    <plurals name="calibration_failed">
+        <item quantity="one">%1$d complete gesture out of the %2$d needed. Tap more firmly, with the same rhythm each time.</item>
+        <item quantity="other">%1$d complete gestures out of the %2$d needed. Tap more firmly, with the same rhythm each time.</item>
     </plurals>
 </resources>

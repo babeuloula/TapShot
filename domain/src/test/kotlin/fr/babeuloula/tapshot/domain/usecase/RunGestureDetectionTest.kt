@@ -7,6 +7,7 @@ import fr.babeuloula.tapshot.domain.fixtures.FakeGestureGate
 import fr.babeuloula.tapshot.domain.fixtures.FakeScreenStateMonitor
 import fr.babeuloula.tapshot.domain.fixtures.FakeSensorStream
 import fr.babeuloula.tapshot.domain.fixtures.FakeSettingsRepository
+import fr.babeuloula.tapshot.domain.fixtures.FakeTestMode
 import fr.babeuloula.tapshot.domain.fixtures.FeedbackLog
 import fr.babeuloula.tapshot.domain.fixtures.RecordingGestureAction
 import fr.babeuloula.tapshot.domain.fixtures.RecordingHapticFeedback
@@ -40,6 +41,7 @@ class RunGestureDetectionTest {
     private val action = RecordingGestureAction(log)
     private val inCall = FakeGestureGate(GateId.IN_CALL)
     private val pocket = FakeGestureGate(GateId.POCKET)
+    private val testMode = FakeTestMode()
 
     @Test
     fun `a gesture vibrates then takes the action`() =
@@ -109,6 +111,25 @@ class RunGestureDetectionTest {
                 awaitGesture()
 
                 assertEquals(2, action.count)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `in test mode the gesture is recognized but neither vibrates nor takes the action`() =
+        runTest {
+            testMode.enter()
+
+            detection().test {
+                sensors.send(aGesture(count = 2).samples())
+
+                assertTrue(awaitGesture() is GestureDetected)
+                assertEquals(emptyList<String>(), log.calls)
+
+                testMode.leave()
+                sensors.send(aGesture(count = 2).samples(originNanos = 10_000_000_000L))
+                awaitGesture()
+                assertEquals(listOf(FeedbackLog.VIBRATION, FeedbackLog.ACTION), log.calls)
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -189,7 +210,7 @@ class RunGestureDetectionTest {
             screenStateMonitor = screen,
             sensorStream = sensors,
             gateKeeper = GateKeeper(setOf(inCall, pocket), FakeDeviceStateProvider()),
-            gestureResponse = GestureResponse(haptic, action),
+            gestureResponse = GestureResponse(haptic, action, testMode),
             detectionDispatcher = UnconfinedTestDispatcher(testScheduler),
         ).invoke()
 

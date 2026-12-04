@@ -128,7 +128,7 @@ La proximité et la posture (à plat et immobile) se lisent dans le flux des cap
 | `TapSequenceRecognizer` | Reconnaît N taps bien espacés après un moment de calme, puis observe un cooldown (SPEC §3.3, ADR 0010) |
 | `GesturePipeline` | Assemble la chaîne : échantillons → détecteur → séquence → garde-fous (ADR 0011) |
 | `PostureTracker` | Proximité et position « à plat et immobile », lues dans le flux des capteurs (ADR 0014) |
-| `GestureResponse` | Vibration (si activée) puis action (SPEC §3.6) |
+| `GestureResponse` | Vibration (si activée) puis action (SPEC §3.6) ; aucune réponse en mode test (ADR 0023) |
 | `CalibrationCalculator` | Bruit de fond, seuil et `maxGap` à partir du téléphone immobile et de 5 gestes ; `CalibrationOutcome` (ADR 0022) |
 | `SignalWindow` | Historique glissant de valeurs horodatées, sans allocation par échantillon |
 
@@ -151,6 +151,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 | `SettingsRepository` | Réglages enregistrés, lus et modifiés | `DataStoreSettingsRepository` (`:data`) |
 | `GestureAction` | Action du geste (capture d'écran) | `ScreenshotAction` (`:app`) |
 | `HapticFeedback` | Vibration du geste reconnu | `AndroidHapticFeedback` (`:data`) |
+| `TestMode` | Mode test : le geste reconnu n'a pas de réponse tant qu'un écran l'occupe (ADR 0023) | `InMemoryTestMode` (`:app`) |
 | `BatteryOptimizationStatus` | TapShot exclu ou non de l'optimisation de la batterie (ADR 0021) | `AndroidBatteryOptimizationStatus` (`:data`) |
 
 ### Use cases (`domain/usecase`)
@@ -158,6 +159,8 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 | Use case | Rôle |
 |---|---|
 | `CompleteOnboarding` | Note que l'activation a abouti une fois (`onboarding_done`) |
+| `HoldTestMode` | Occupe le mode test le temps d'une coroutine, le rend à son annulation (ADR 0023) |
+| `RunCalibration` | Les trois étapes de la calibration, un flux chacune : bruit de fond, gestes comptés en direct, vérification en 3 essais (ADR 0023) |
 | `IsExemptFromBatteryOptimization` | Dit si TapShot est exclu de l'optimisation de la batterie, lu à l'instant (ADR 0021) |
 | `ObserveServiceState`, `RefreshServiceState` | État du service d'accessibilité, relu au retour dans l'application (ADR 0019) |
 | `ObserveSettings`, `SetEnabled`, `SetTapCount`, `SetSensitivity`, `SetHapticEnabled`, `SetGateEnabled`, `SaveCalibration` | Lecture et modification des réglages (SPEC §6) |
@@ -207,4 +210,4 @@ Android ──lie──► TapShotAccessibilityService ──relaie──► Ges
 
 ## 11. Interface
 
-Une seule activité, `MainActivity` (`@AndroidEntryPoint`). Chaque écran vit dans `ui/<écran>` : un `XxxScreen` sans état (aperçus, tests UI), un `XxxViewModel` (`@HiltViewModel`) qui ne connaît que des use cases (fournis par `di/DomainModule`) et expose un `XxxUiState` immuable, et un `XxxRoute` qui les relie (SPEC §5.4). Navigation Compose à routes typées (`ui/navigation`, ADR 0020) : `HomeDestination`, `ActivationDestination`. `AppViewModel` choisit le premier écran une seule fois : l'activation tant qu'elle n'a jamais abouti et que le service ne tourne pas, sinon l'accueil. L'activation (`ui/activation`) ouvre les réglages d'accessibilité (à partir d'Android 13, elle guide d'abord vers « Autoriser les paramètres restreints » depuis la fiche de l'app, `ACTION_APPLICATION_DETAILS_SETTINGS`) puis, dès que le service tourne, cède la place à l'accueil, sauf si TapShot est encore soumis à l'optimisation de la batterie : une étape facultative propose alors de l'en exclure (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`, sans permission, ADR 0021) ; l'accueil provisoire (`ui/home`) affiche l'état du service et propose l'activation s'il ne tourne pas.
+Une seule activité, `MainActivity` (`@AndroidEntryPoint`). Chaque écran vit dans `ui/<écran>` : un `XxxScreen` sans état (aperçus, tests UI), un `XxxViewModel` (`@HiltViewModel`) qui ne connaît que des use cases (fournis par `di/DomainModule`) et expose un `XxxUiState` immuable, et un `XxxRoute` qui les relie (SPEC §5.4). Navigation Compose à routes typées (`ui/navigation`, ADR 0020) : `HomeDestination`, `ActivationDestination`, `CalibrationDestination`. `AppViewModel` choisit le premier écran une seule fois : l'activation tant qu'elle n'a jamais abouti et que le service ne tourne pas, sinon l'accueil. L'activation (`ui/activation`) ouvre les réglages d'accessibilité (à partir d'Android 13, elle guide d'abord vers « Autoriser les paramètres restreints » depuis la fiche de l'app, `ACTION_APPLICATION_DETAILS_SETTINGS`) puis, dès que le service tourne, cède la place à l'accueil, sauf si TapShot est encore soumis à l'optimisation de la batterie : une étape facultative propose alors de l'en exclure (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`, sans permission, ADR 0021) ; l'accueil provisoire (`ui/home`) affiche l'état du service et propose l'activation s'il ne tourne pas, puis l'état de la calibration et le bouton vers elle. La calibration (`ui/calibration`) enchaîne les étapes de `RunCalibration` et met le service en mode test tant qu'elle est au premier plan (ADR 0023).

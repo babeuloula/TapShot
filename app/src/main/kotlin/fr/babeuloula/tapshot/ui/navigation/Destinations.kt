@@ -9,3 +9,7 @@ data object HomeDestination
 /** Parcours d'activation du service d'accessibilité (SPEC §4.1). */
 @Serializable
 data object ActivationDestination
+
+/** Calibration du geste (SPEC §3.4, §4.3). */
+@Serializable
+data object CalibrationDestination
