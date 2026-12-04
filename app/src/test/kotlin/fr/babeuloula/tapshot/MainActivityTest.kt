@@ -7,25 +7,35 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dagger.hilt.android.HiltAndroidApp
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /** `MainActivity` affiche l'interface Compose d'un bord à l'autre de l'écran, avec le retour prédictif. */
+@HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
+@Config(application = HiltTestApplication::class)
 class MainActivityTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun `shows the app name and what it does`() {
+    fun `shows the app name, what it does and the state of the service`() {
         composeRule.onNodeWithText("TapShot").assertIsDisplayed()
         composeRule.onNodeWithText("Tap the back of your phone to take a screenshot.").assertIsDisplayed()
+        composeRule.onNodeWithText("The TapShot service is turned off", substring = true).assertIsDisplayed()
     }
 
     /**

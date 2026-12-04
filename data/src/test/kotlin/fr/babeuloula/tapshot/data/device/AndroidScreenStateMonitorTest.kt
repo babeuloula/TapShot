@@ -25,7 +25,7 @@ class AndroidScreenStateMonitorTest {
     @Test
     fun `starts from the current screen state then follows the screen broadcasts`() =
         runTest {
-            shadowOf(powerManager).setIsInteractive(false)
+            shadowOf(powerManager).turnScreenOn(false)
             val states = mutableListOf<Boolean>()
             val job = launch(UnconfinedTestDispatcher(testScheduler)) { monitor.isScreenOn().collect { states += it } }
 

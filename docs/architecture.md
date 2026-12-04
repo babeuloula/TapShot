@@ -34,7 +34,7 @@ Règles :
 
 | Module | Type | Package | Rôle |
 |---|---|---|---|
-| `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface), `service` (service d'accessibilité, capture d'écran), `di` (assemblage) |
+| `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/home` (accueil provisoire : état du service), `service` (service d'accessibilité, capture d'écran), `di` (assemblage) |
 | `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports : `sensor` (`AndroidSensorStream`), `settings` (`DataStoreSettingsRepository`), `device` (état du téléphone et de l'écran), modules Hilt dans `di` |
 | `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Modèles (`model`), détection et règles métier ; signaux synthétiques de test (`testFixtures`) |
 | `:architecture-tests` | Kotlin JVM (tests seulement) | `fr.babeuloula.tapshot.architecture` | Règles Konsist sur les imports de tous les modules |
@@ -141,6 +141,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 
 | Port | Rôle | Implémentation |
 |---|---|---|
+| `ServiceStatusRepository` | État du service d'accessibilité : désactivé, arrêté, actif | `AndroidServiceStatusRepository` (`:app`) |
 | `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement ; capteurs présents | `AndroidSensorStream` (`:data`) en release ; `SwitchableSensorStream` (`:app` debug, rejeu de traces) en debug |
 | `DeviceStateProvider` | Appel en cours, écran verrouillé | `AndroidDeviceStateProvider` (`:data`) |
 | `ScreenStateMonitor` | Écran allumé ou éteint | `AndroidScreenStateMonitor` (`:data`) |
@@ -152,6 +153,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 
 | Use case | Rôle |
 |---|---|
+| `ObserveServiceState`, `RefreshServiceState` | État du service d'accessibilité, relu au retour dans l'application (ADR 0019) |
 | `ObserveSettings`, `SetEnabled`, `SetTapCount`, `SetSensitivity`, `SetHapticEnabled`, `SetGateEnabled`, `SaveCalibration` | Lecture et modification des réglages (SPEC §6) |
 | `RunGestureDetection` | Écoute les capteurs tant que le geste est activé et l'écran allumé, relance la détection à chaque changement de réglage, répond au geste ; renvoie tous les événements (ADR 0011) |
 
@@ -192,3 +194,11 @@ Android ──lie──► TapShotAccessibilityService ──relaie──► Ges
 - `GestureDetectionSession` : attache le service à `AccessibilityConnection` et collecte la détection dans un scope propre, annulé à la fin du service.
 - `ScreenshotAction` : `GLOBAL_ACTION_TAKE_SCREENSHOT` par le service connecté ; un échec est journalisé.
 - `di/DetectionModule` : construit `GateKeeper` (tous les garde-fous), `GestureResponse` et `RunGestureDetection` à partir des ports.
+
+### État du service (ADR 0019)
+
+`AndroidServiceStatusRepository` combine ce que publie le service (`AccessibilityConnection.attached`) et la liste des services activés (`Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES`, relue à chaque changement et à chaque `refresh()`) : `RUNNING` si le service est connecté, `STOPPED` s'il est activé sans tourner (tué par le système), `DISABLED` sinon. L'accueil le relit à chaque retour au premier plan.
+
+## 11. Interface
+
+Une seule activité, `MainActivity` (`@AndroidEntryPoint`). Chaque écran vit dans `ui/<écran>` : un `XxxScreen` sans état (aperçus, tests UI), un `XxxViewModel` (`@HiltViewModel`) qui ne connaît que des use cases (fournis par `di/DomainModule`) et expose un `XxxUiState` immuable, et un `XxxRoute` qui les relie (SPEC §5.4). Aujourd'hui : l'accueil provisoire `ui/home`, qui affiche l'état du service.

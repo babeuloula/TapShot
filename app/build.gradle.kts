@@ -54,6 +54,9 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.test.core)
+    // Tests Hilt sur la JVM : Robolectric fournit le framework Android.
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.compiler)
     // Builders, fakes et FixedClock du domaine (SPEC §10).
     testImplementation(testFixtures(project(":domain")))
     // Activité hôte des tests Compose d'un écran seul (createComposeRule), debug seulement.
