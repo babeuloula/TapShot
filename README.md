@@ -25,6 +25,10 @@ Au premier lancement, TapShot explique pourquoi il a besoin d'un service d'acces
 
 Sur Android 13 et plus, une application installée hors d'un store (APK, F-Droid…) est grisée dans ces réglages. L'écran d'activation guide alors : essayer une fois d'activer TapShot (Android affiche « Paramètre restreint »), ouvrir **Infos de l'appli** (bouton de l'écran), menu **⋮** en haut à droite, **Autoriser les paramètres restreints**, confirmer, puis activer le service.
 
+## Confidentialité
+
+TapShot n'a pas accès à Internet et ne demande qu'une permission, la vibration. Le service d'accessibilité ne lit jamais l'écran et ne reçoit aucun événement : il demande seulement la capture à Android, qui l'enregistre dans son dossier habituel. Les capteurs (accéléromètre, gyroscope, proximité) ne demandent aucune permission et ne sont écoutés que lorsque l'écran est allumé et le geste activé. L'écran « À propos et confidentialité » de l'application reprend tout cela.
+
 ## Documentation
 
 Voir [`docs/`](docs/README.md) : guide pour les néophytes, architecture, tests et décisions (ADR).

@@ -178,9 +178,11 @@ sealed interface HomeEvent {
  * @property onOpenActivation parcours d'activation du service.
  * @property onOpenCalibration calibration du geste.
  * @property onOpenTestZone zone de test.
+ * @property onOpenAbout « À propos et confidentialité ».
  */
 data class HomeNavigation(
     val onOpenActivation: () -> Unit = {},
     val onOpenCalibration: () -> Unit = {},
     val onOpenTestZone: () -> Unit = {},
+    val onOpenAbout: () -> Unit = {},
 )
