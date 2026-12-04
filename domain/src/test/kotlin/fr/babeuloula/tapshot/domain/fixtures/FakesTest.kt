@@ -3,6 +3,7 @@ package fr.babeuloula.tapshot.domain.fixtures
 import fr.babeuloula.tapshot.domain.gate.GateContext
 import fr.babeuloula.tapshot.domain.model.DeviceState
 import fr.babeuloula.tapshot.domain.model.GateId
+import fr.babeuloula.tapshot.domain.model.SensorType
 import fr.babeuloula.tapshot.domain.model.Settings
 import fr.babeuloula.tapshot.domain.model.TapCount
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,6 +39,15 @@ class FakesTest {
             assertEquals(samples, received)
             assertFalse(sensors.isListening)
         }
+
+    @Test
+    fun `the fake sensors declare every sensor unless told otherwise`() {
+        assertEquals(SensorType.entries.toSet(), FakeSensorStream().availableSensors())
+        assertEquals(
+            setOf(SensorType.ACCELEROMETER),
+            FakeSensorStream(setOf(SensorType.ACCELEROMETER)).availableSensors(),
+        )
+    }
 
     @Test
     fun `the fake settings emit their current value then each update`() =

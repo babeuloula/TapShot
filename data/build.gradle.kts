@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.tapshot.android.library)
     alias(libs.plugins.tapshot.android.hilt)
+    alias(libs.plugins.tapshot.android.robolectric)
 }
 
 android {
@@ -12,4 +13,13 @@ dependencies {
     implementation(project(":domain"))
 
     testImplementation(libs.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.test.core)
+    // Signaux synthétiques et fakes du domaine (SPEC §10).
+    testImplementation(testFixtures(project(":domain")))
+
+    // Tests instrumentés sur appareil ou émulateur : ./gradlew :data:connectedDebugAndroidTest
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }
