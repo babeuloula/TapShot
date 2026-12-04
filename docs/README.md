@@ -4,6 +4,7 @@
 |---|---|---|
 | [beginners-guide.md](beginners-guide.md) | Toute personne qui découvre Android | Kotlin, Gradle, le SDK Android, et à quoi sert chaque dossier du dépôt |
 | [architecture.md](architecture.md) | Développeurs | Modules, sens des dépendances, flux de données, versions, choix des bibliothèques |
+| [detection.md](detection.md) | Développeurs | Algorithme de détection du geste, seuils actuels et historique de leurs ajustements |
 | [testing.md](testing.md) | Développeurs | Stratégie de tests, outils par module, commandes |
 | [decisions/](decisions/) | Développeurs | ADR (Architecture Decision Records) : les décisions structurantes et leur justification |
 | [../SPEC.md](../SPEC.md) | Tout le monde | La spécification fonctionnelle et technique, qui fait foi |

@@ -45,7 +45,7 @@ data class DetectionConfig(
     val quietWindow: Duration = 300.milliseconds,
     val quietFactor: Float = 3f,
     val cooldown: Duration = 1.5.seconds,
-    val highPassCutoffHz: Float = 5f,
+    val highPassCutoffHz: Float = 2f,
     val backTapSign: Int = 1,
 ) {
     init {

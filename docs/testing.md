@@ -30,7 +30,7 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 
 | Module | Outils |
 |---|---|
-| `:domain` | JUnit Jupiter (JUnit 6) |
+| `:domain` | JUnit Jupiter (JUnit 6), tests paramétrés (`@ParameterizedTest`) |
 | `:architecture-tests` | JUnit Jupiter + Konsist (lecture des sources de tous les modules, fixtures jamais compilées) |
 | `:data` | JUnit 4 |
 | `:app` | JUnit 4, Robolectric (API 34 par défaut, API 29 par `@Config(sdk = [Build.VERSION_CODES.Q])`), Compose UI Test (`createAndroidComposeRule` v2) |
@@ -56,6 +56,8 @@ val typing = screenTyping(3.seconds).samples(withGyroscope = false)
 - **Architecture** (`:architecture-tests`, ADR 0006) : `ModuleDependencyTest` applique les règles au vrai code (domaine sans Android ni modules extérieurs, `:data` importé par `:app` seulement depuis `di`) et vérifie que chaque module scanné n'est pas vide ; `ArchitectureRulesTest` prouve que chaque règle détecte ses violations sur des fixtures. Importer `android.util.Log` dans le domaine fait échouer `./gradlew test`.
 - **Modèles du domaine** : valeurs de départ de `DetectionConfig` (SPEC §3), seuil × sensibilité, bornes de l'intervalle maximal, calibration reprise entière pour le même nombre de taps et sans son rythme pour l'autre ; sens du curseur de sensibilité ; réglages par défaut.
 - **Signaux synthétiques** (`SignalTest`, `SignalsTest`) : 200 Hz, accéléromètre et gyroscope entrelacés, gravité, sans gyroscope, union des intervalles, reproductibilité ; forme d'un tap (pic à +5 ms, sens selon le côté, amorti, dominant sur Z), écart-type du bruit, marche à impacts larges, frappe au clavier côté écran, geste complet.
+- **Filtre passe-haut** : gravité retirée, départ à zéro, changement d'orientation oublié, tap transmis avec peu de perte, horodatages répétés ou en retard, remise à zéro.
+- **Détecteur de taps candidats** (SPEC §3.2) : un tap net = 1 candidat à son pic, quelle que soit sa phase d'échantillonnage ; deux taps à 200 ms = 2 ; marche = 0 ; tap côté écran et ses rebonds = 0 ; frappe au clavier = 0 ; rebond dans les 80 ms = 1 seul ; gyroscope agité = 0 ; choc trop faible = 0, rattrapé par une sensibilité plus haute ; choc réparti sur tous les axes = 0 ; sans gyroscope = 1 ; capteurs à 100 Hz = 1 ; énergie avant le choc faible au repos, forte en mouvement.
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
