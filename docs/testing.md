@@ -41,6 +41,7 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
 - **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
 - **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
+- **Traductions** : `LocalizationTest` (chaque clé anglaise traduite en français et inversement, langues déclarées dans `locales_config.xml` et le manifeste) ; son lecteur `TranslatableResources` est lui-même testé sur des fixtures incomplètes (`src/test/resources/fixtures/i18n`) ; `PluralsTest` vérifie les règles de pluriel de chaque langue (0 et 1 au singulier en français). Android Lint (`MissingTranslation` en erreur) bloque aussi une clé non traduite.
 - **Activité** (`MainActivityTest`) : rendu de l'écran d'accueil, barres système transparentes (edge-to-edge), retour prédictif déclaré.
 
 ## 5. Robolectric
