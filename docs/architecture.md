@@ -129,6 +129,7 @@ La proximité et la posture (à plat et immobile) se lisent dans le flux des cap
 | `GesturePipeline` | Assemble la chaîne : échantillons → détecteur → séquence → garde-fous (ADR 0011) |
 | `PostureTracker` | Proximité et position « à plat et immobile », lues dans le flux des capteurs (ADR 0014) |
 | `GestureResponse` | Vibration (si activée) puis action (SPEC §3.6) |
+| `CalibrationCalculator` | Bruit de fond, seuil et `maxGap` à partir du téléphone immobile et de 5 gestes ; `CalibrationOutcome` (ADR 0022) |
 | `SignalWindow` | Historique glissant de valeurs horodatées, sans allocation par échantillon |
 
 L'algorithme et ses seuils sont détaillés dans [detection.md](detection.md).

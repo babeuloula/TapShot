@@ -66,7 +66,19 @@ La médiane plutôt que le maximum : les taps sur une table sont brefs et ne la 
 
 ## 6. Sensibilité
 
-Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008).
+Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008). Il s'applique au seuil calibré, sans refaire la calibration.
+
+### Calibration (`CalibrationCalculator`, ADR 0022)
+
+Deux enregistrements : le téléphone immobile en main, puis 5 fois le geste.
+
+| Grandeur | Calcul |
+|---|---|
+| Bruit de fond | moyenne quadratique de la norme de l'accélération filtrée, après 300 ms de mise en route du filtre ; au moins 0,02 m/s² |
+| Seuil bas de détection | max(bruit × 4, 1 m/s²), avec tous les autres critères d'un tap |
+| Gestes retenus | taps regroupés tant qu'ils sont à 700 ms au plus ; seuls les gestes d'exactement N taps comptent ; il en faut 3 (sinon `NotEnoughGestures`) |
+| Seuil | max(bruit × 4, 0,6 × 20e centile des amplitudes, rang le plus proche) |
+| `maxGap` | plus grand intervalle de pic à pic × 1,3, borné à [250, 700] ms |
 
 ## 7. Enregistrer une trace
 
