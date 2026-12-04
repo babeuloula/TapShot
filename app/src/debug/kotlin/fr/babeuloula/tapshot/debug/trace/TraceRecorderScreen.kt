@@ -75,6 +75,33 @@ fun TraceRecorderScreen(
                     Text(stringResource(R.string.trace_share))
                 }
             }
+            ReplaySection(state, onEvent)
+        }
+    }
+}
+
+/** Rejeu d'une trace rangée dans la détection, à la place des vrais capteurs (SPEC §5.6). */
+@Composable
+private fun ReplaySection(
+    state: TraceRecorderUiState,
+    onEvent: (TraceRecorderEvent) -> Unit,
+) {
+    Text(stringResource(R.string.trace_replay_title), style = MaterialTheme.typography.titleMedium)
+    val replaying = state.replaying
+    if (replaying != null) {
+        Text(stringResource(R.string.trace_replaying, replaying))
+        Button(onClick = { onEvent(TraceRecorderEvent.StopReplay) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.trace_replay_stop))
+        }
+    } else if (state.traces.isEmpty()) {
+        Text(stringResource(R.string.trace_replay_none))
+    }
+    state.traces.forEach { name ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            OutlinedButton(onClick = { onEvent(TraceRecorderEvent.Replay(name)) }, enabled = !state.isRecording) {
+                Text(stringResource(R.string.trace_replay))
+            }
         }
     }
 }

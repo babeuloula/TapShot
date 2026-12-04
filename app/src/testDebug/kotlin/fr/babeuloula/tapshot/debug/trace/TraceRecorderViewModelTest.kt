@@ -1,6 +1,7 @@
 package fr.babeuloula.tapshot.debug.trace
 
 import fr.babeuloula.tapshot.MainDispatcherRule
+import fr.babeuloula.tapshot.debug.replay.SwitchableSensorStream
 import fr.babeuloula.tapshot.domain.fixtures.FakeSensorStream
 import fr.babeuloula.tapshot.domain.fixtures.FixedClock
 import fr.babeuloula.tapshot.domain.fixtures.aGesture
@@ -27,11 +28,14 @@ class TraceRecorderViewModelTest {
     val folder = TemporaryFolder()
 
     private val sensors = FakeSensorStream()
+    private val replay = SwitchableSensorStream(FakeSensorStream())
     private val directory by lazy { File(folder.root, "traces") }
+    private val clock = FixedClock(Instant.parse("2026-12-04T10:00:00Z"))
     private val viewModel by lazy {
         TraceRecorderViewModel(
             sensorStream = sensors,
-            store = TraceFileStore(directory, FixedClock(Instant.parse("2026-12-04T10:00:00Z")), main.dispatcher),
+            store = TraceFileStore(directory, clock, main.dispatcher),
+            replay = replay,
             device = "Google Pixel 8 (Android 37)",
         )
     }
@@ -100,6 +104,53 @@ class TraceRecorderViewModelTest {
             val effect = viewModel.uiEffects.first() as TraceRecorderEffect.ShareTrace
             assertEquals(viewModel.uiState.value.savedTrace, effect.file.name)
         }
+
+    @Test
+    fun `lists the saved traces, newest first`() {
+        record(TraceScenario.WALKING)
+        clock.advanceBy(java.time.Duration.ofMinutes(1))
+        record(TraceScenario.TYPING)
+
+        assertEquals(
+            listOf("typing-20261204-100100.csv", "walking-20261204-100000.csv"),
+            viewModel.uiState.value.traces,
+        )
+    }
+
+    @Test
+    fun `replays a saved trace in the detection, then goes back to the sensors`() {
+        record(TraceScenario.WALKING)
+
+        viewModel.onEvent(TraceRecorderEvent.Replay("walking-20261204-100000.csv"))
+        assertEquals("walking-20261204-100000.csv", viewModel.uiState.value.replaying)
+        assertEquals(
+            TraceScenario.WALKING,
+            replay.replaying.value
+                ?.trace
+                ?.scenario,
+        )
+
+        viewModel.onEvent(TraceRecorderEvent.StopReplay)
+        assertNull(viewModel.uiState.value.replaying)
+        assertNull(replay.replaying.value)
+    }
+
+    @Test
+    fun `records the real sensors even while a trace is replayed`() {
+        record(TraceScenario.WALKING)
+        viewModel.onEvent(TraceRecorderEvent.Replay("walking-20261204-100000.csv"))
+
+        viewModel.onEvent(TraceRecorderEvent.Start)
+
+        assertTrue(sensors.isListening)
+    }
+
+    private fun record(scenario: TraceScenario) {
+        viewModel.onEvent(TraceRecorderEvent.SelectScenario(scenario))
+        viewModel.onEvent(TraceRecorderEvent.Start)
+        sensors.send(aGesture(count = 1).samples())
+        viewModel.onEvent(TraceRecorderEvent.Stop)
+    }
 
     @Test
     fun `starts a fresh recording each time`() {

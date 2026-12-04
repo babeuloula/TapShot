@@ -18,4 +18,9 @@
     <string name="trace_samples">Recording… %1$d samples</string>
     <string name="trace_saved">Saved %1$s (%2$d samples)</string>
     <string name="trace_share">Share the trace</string>
+    <string name="trace_replay_title">Replay in the detection</string>
+    <string name="trace_replay">Replay</string>
+    <string name="trace_replaying">Replaying %1$s instead of the sensors</string>
+    <string name="trace_replay_stop">Back to the real sensors</string>
+    <string name="trace_replay_none">No trace saved yet.</string>
 </resources>

@@ -192,3 +192,28 @@ fun aProximitySample(
         y = 0f,
         z = 0f,
     )
+
+/** Durée du geste qui soulève le téléphone de la table. */
+private val PICK_UP_DURATION = 600.milliseconds
+
+/**
+ * Prise en main d'un téléphone posé (SPEC §10) : la gravité passe de [Gravity.FLAT] à
+ * [Gravity.IN_HAND] pendant 600 ms, avec un mouvement de la main et une rotation franche. À
+ * échantillonner **sans gravité ajoutée** (`samples(gravity = Vector3.ZERO)`) : ce signal porte
+ * lui-même la gravité, avant, pendant et après le geste.
+ */
+fun pickUp(
+    at: Duration,
+    duration: Duration,
+): Signal =
+    Signal(
+        start = Duration.ZERO,
+        end = duration,
+        acceleration = { t ->
+            val progress = ((t - at) / PICK_UP_DURATION).coerceIn(0.0, 1.0).toFloat()
+            val gravity = Gravity.FLAT * (1 - progress) + Gravity.IN_HAND * progress
+            val lift = if (t in at..(at + PICK_UP_DURATION)) sin(PI * progress).toFloat() * 3f else 0f
+            gravity + Vector3(0.5f * lift, lift, 0.8f * lift)
+        },
+        rotation = { t -> if (t in at..(at + PICK_UP_DURATION)) Vector3(2f, 0.5f, 0.3f) else Vector3.ZERO },
+    )

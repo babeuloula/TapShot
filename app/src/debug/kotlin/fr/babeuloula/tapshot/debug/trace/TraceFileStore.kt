@@ -35,6 +35,20 @@ class TraceFileStore
                 file
             }
 
+        /** Noms des traces rangées, la plus récente d'abord. */
+        suspend fun list(): List<String> =
+            withContext(ioDispatcher) {
+                directory
+                    .listFiles { file -> file.extension == "csv" }
+                    .orEmpty()
+                    .sortedByDescending { it.lastModified() }
+                    .map { it.name }
+            }
+
+        /** Relit la trace rangée sous [name]. */
+        suspend fun load(name: String): SensorTrace =
+            withContext(ioDispatcher) { File(directory, name).bufferedReader().use(SensorTraceCsv::read) }
+
         /** Nom du dossier des traces, partagé avec `res/xml/trace_paths.xml`. */
         companion object {
             /** Qualificateur Hilt du dossier des traces. */

@@ -133,7 +133,7 @@ L'algorithme et ses seuils sont détaillés dans [detection.md](detection.md).
 
 ### Garde-fous (`domain/gate`)
 
-`GestureGate` : un garde-fou (`id`, `blocks(GateContext)` ; le contexte réunit `DeviceState` et `Posture`), évalué seulement quand un geste est reconnu. `GateKeeper` évalue, dans l'ordre de `GateId`, ceux activés dans les réglages, avec l'état du téléphone du moment.
+`GestureGate` : un garde-fou (`id`, `blocks(GateContext)` ; le contexte réunit `DeviceState` et `Posture`), évalué seulement quand un geste est reconnu. Implémentations : `InCallGate` (appel ou sonnerie), `PocketGate` (proximité couverte ; ne bloque jamais sans capteur), `FlatGate` (posé à plat et immobile), `LockScreenGate` (écran de verrouillage), réunies par `allGates()`. `GateKeeper` évalue, dans l'ordre de `GateId`, ceux activés dans les réglages, avec l'état du téléphone du moment.
 
 ### Ports (`domain/port`)
 
@@ -141,7 +141,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 
 | Port | Rôle | Implémentation |
 |---|---|---|
-| `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement ; capteurs présents | `AndroidSensorStream` (`:data`) |
+| `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement ; capteurs présents | `AndroidSensorStream` (`:data`) en release ; `SwitchableSensorStream` (`:app` debug, rejeu de traces) en debug |
 | `DeviceStateProvider` | Appel en cours, écran verrouillé | `AndroidDeviceStateProvider` (`:data`) |
 | `ScreenStateMonitor` | Écran allumé ou éteint | `AndroidScreenStateMonitor` (`:data`) |
 | `SettingsRepository` | Réglages enregistrés, lus et modifiés | `DataStoreSettingsRepository` (`:data`) |
@@ -177,4 +177,4 @@ Câblage Hilt : `data/di/DeviceModule`, `data/di/SettingsModule` (DataStore uniq
 
 ## 9. Outils développeur (debug seulement)
 
-`app/src/debug` contient l'enregistreur de traces (SPEC §10, ADR 0015) : `TraceRecorderActivity`, avec sa propre icône « TapShot traces », enregistre les capteurs pendant un scénario et range un CSV étiqueté dans `files/traces`, partagé par un `FileProvider` propre au debug. Le format des traces vient des fixtures de test du domaine (`debugImplementation(testFixtures(project(":domain")))`). Rien de tout cela n'est dans la release : les tests de `src/testRelease` le vérifient pour les classes de l'app.
+`app/src/debug` contient l'enregistreur de traces (SPEC §10, ADR 0015) : `TraceRecorderActivity`, avec sa propre icône « TapShot traces », enregistre les capteurs pendant un scénario et range un CSV étiqueté dans `files/traces`, partagé par un `FileProvider` propre au debug. Le format des traces vient des fixtures de test du domaine (`debugImplementation(testFixtures(project(":domain")))`). Elle peut aussi **rejouer** une trace rangée dans la détection : `SwitchableSensorStream`, la source des capteurs de la version debug, passe des vrais capteurs à `ReplaySensorStream` (fixtures), au rythme de la trace (ADR 0016). Rien de tout cela n'est dans la release : les tests de `src/testRelease` le vérifient pour les classes de l'app.

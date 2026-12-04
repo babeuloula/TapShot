@@ -3,6 +3,8 @@ package fr.babeuloula.tapshot.debug.trace
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.babeuloula.tapshot.debug.replay.SwitchableSensorStream
+import fr.babeuloula.tapshot.di.SensorStreamModule
 import fr.babeuloula.tapshot.domain.fixtures.trace.SensorTrace
 import fr.babeuloula.tapshot.domain.fixtures.trace.TraceScenario
 import fr.babeuloula.tapshot.domain.model.SensorSample
@@ -21,15 +23,17 @@ import javax.inject.Inject
 import javax.inject.Named
 
 /**
- * Enregistreur de traces (SPEC §10, niveau 2, debug seulement) : écoute les capteurs pendant
- * l'enregistrement, puis range la trace étiquetée en CSV, prête à être partagée.
+ * Enregistreur de traces (SPEC §10, niveau 2, debug seulement) : écoute les vrais capteurs pendant
+ * l'enregistrement, puis range la trace étiquetée en CSV, prête à être partagée. Il peut aussi
+ * rejouer une trace rangée dans la détection, à la place des capteurs (SPEC §5.6).
  */
 @HiltViewModel
 class TraceRecorderViewModel
     @Inject
     constructor(
-        private val sensorStream: SensorStream,
+        @param:Named(SensorStreamModule.DEVICE_SENSORS) private val sensorStream: SensorStream,
         private val store: TraceFileStore,
+        private val replay: SwitchableSensorStream,
         @param:Named(DEVICE) private val device: String,
     ) : ViewModel() {
         private val state = MutableStateFlow(TraceRecorderUiState())
@@ -43,6 +47,15 @@ class TraceRecorderViewModel
 
         /** Effets ponctuels, lus une fois par l'écran. */
         val uiEffects: Flow<TraceRecorderEffect> = effects.receiveAsFlow()
+
+        init {
+            viewModelScope.launch { refreshTraces() }
+            viewModelScope.launch {
+                replay.replaying.collect { current ->
+                    state.update { it.copy(replaying = current?.name) }
+                }
+            }
+        }
 
         /** Traite une action de l'utilisateur. */
         fun onEvent(event: TraceRecorderEvent) {
@@ -71,7 +84,24 @@ class TraceRecorderViewModel
                 TraceRecorderEvent.Share -> {
                     lastTrace?.let { effects.trySend(TraceRecorderEffect.ShareTrace(it)) }
                 }
+
+                is TraceRecorderEvent.Replay -> {
+                    startReplay(event.name)
+                }
+
+                TraceRecorderEvent.StopReplay -> {
+                    replay.useDevice()
+                }
             }
+        }
+
+        private fun startReplay(name: String) {
+            viewModelScope.launch { replay.replay(name, store.load(name)) }
+        }
+
+        private suspend fun refreshTraces() {
+            val names = store.list()
+            state.update { it.copy(traces = names) }
         }
 
         private fun start() {
@@ -105,6 +135,7 @@ class TraceRecorderViewModel
                 val file = store.save(trace)
                 lastTrace = file
                 state.update { it.copy(isRecording = false, sampleCount = samples.size, savedTrace = file.name) }
+                refreshTraces()
             }
         }
 
@@ -126,6 +157,8 @@ class TraceRecorderViewModel
  * @property isRecording vrai pendant l'enregistrement.
  * @property sampleCount échantillons reçus.
  * @property savedTrace nom du dernier fichier enregistré, prêt à être partagé.
+ * @property traces traces rangées, la plus récente d'abord.
+ * @property replaying trace rejouée dans la détection, `null` pour les vrais capteurs.
  */
 data class TraceRecorderUiState(
     val scenario: TraceScenario = TraceScenario.THREE_TAPS,
@@ -133,6 +166,8 @@ data class TraceRecorderUiState(
     val isRecording: Boolean = false,
     val sampleCount: Int = 0,
     val savedTrace: String? = null,
+    val traces: List<String> = emptyList(),
+    val replaying: String? = null,
 )
 
 /** Actions de l'utilisateur sur l'enregistreur. */
@@ -155,6 +190,14 @@ sealed interface TraceRecorderEvent {
 
     /** Partage la dernière trace rangée. */
     data object Share : TraceRecorderEvent
+
+    /** Rejoue la trace rangée [name] dans la détection. */
+    data class Replay(
+        val name: String,
+    ) : TraceRecorderEvent
+
+    /** Revient aux vrais capteurs. */
+    data object StopReplay : TraceRecorderEvent
 }
 
 /** Effets ponctuels de l'enregistreur. */

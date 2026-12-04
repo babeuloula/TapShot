@@ -77,7 +77,28 @@ Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran
 
 Format : en-tête `# scenario=…`, `# tap_count=…`, `# expected_gestures=…`, `# device=…`, puis `type,timestamp_ns,x,y,z` et un échantillon par ligne (ADR 0015). Les traces étiquetées s'ajoutent ensuite dans `domain/src/test/resources/traces/` pour les tests de rejeu.
 
-## 8. Valeurs de départ et ajustements
+## 8. Tests de rejeu
+
+Chaque trace de `domain/src/test/resources/traces/` passe dans le vrai pipeline, avec tous les garde-fous actifs (`TraceReplayTest`, ADR 0016) : le nombre de gestes qui déclenchent l'action doit être celui de son étiquette. Le rapport s'écrit dans `domain/build/reports/trace-replay.md`.
+
+Aujourd'hui, une trace **synthétique** par scénario (`synthetic-*.csv`, régénérées par `./gradlew :domain:generateSyntheticTraces`) :
+
+| Trace | Attendu | Obtenu | Bloqués |
+|---|---|---|---|
+| synthetic-two_taps | 5 | 5 | 0 |
+| synthetic-three_taps | 5 | 5 | 0 |
+| synthetic-typing | 0 | 0 | 0 |
+| synthetic-walking | 0 | 0 | 0 |
+| synthetic-on_table | 0 | 0 | 0 |
+| synthetic-tapping_table | 0 | 0 | 3 (à plat) |
+| synthetic-pocket | 0 | 0 | 1 (poche) |
+| synthetic-pick_up | 0 | 0 | 0 |
+
+**Ajouter une trace réelle** : l'enregistrer (§7), la copier dans `domain/src/test/resources/traces/` sous un nom qui dit l'appareil et le scénario (`pixel8-three_taps-1.csv`), vérifier ou corriger son étiquette `expected_gestures`, lancer `./gradlew :domain:test`.
+
+**Rejouer sur l'appareil** : dans l'enregistreur (version debug), « Rejouer » une trace rangée : la détection la reçoit à la place des capteurs, au rythme de l'enregistrement, jusqu'à « Revenir aux vrais capteurs ».
+
+## 9. Valeurs de départ et ajustements
 
 Toutes les valeurs vivent dans `DetectionConfig` (`domain/model`). Ce sont des valeurs de départ : elles seront ajustées sur des traces réelles (epic 4).
 
