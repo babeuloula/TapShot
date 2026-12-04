@@ -33,7 +33,7 @@ Un petit script fourni dans le dépôt. Il télécharge automatiquement **la bon
 L'extension de Gradle, maintenue par Google, qui sait construire une application Android : gestion des ressources, du manifeste, de l'APK, etc.
 
 ### Module
-Un sous-projet Gradle, avec son propre code et sa propre configuration. Découper en modules impose des frontières : un module ne peut utiliser que les modules dont il dépend explicitement. TapShot a trois modules : `app`, `data` et `domain` (voir plus bas).
+Un sous-projet Gradle, avec son propre code et sa propre configuration. Découper en modules impose des frontières : un module ne peut utiliser que les modules dont il dépend explicitement. TapShot a trois modules : `app`, `data` et `domain` (voir plus bas), plus un module `architecture-tests` qui ne contient que des tests.
 
 ### Version catalog (`libs.versions.toml`)
 Un fichier unique qui liste toutes les bibliothèques et leurs versions. Les modules y font référence (`libs.junit4`) au lieu de répéter les numéros de version partout.
@@ -104,6 +104,10 @@ TapShot/
 │       │   ├── kotlin/               Code Kotlin : TapShotApplication, MainActivity, ui/ (interface Compose : ui/theme/ pour le thème Material 3)
 │       │   └── res/                  Ressources : textes et pluriels (values/ en anglais, values-fr/ en français), thème de la fenêtre (themes.xml), langues proposées (xml/locales_config.xml)
 │       └── test/                     Tests unitaires du module (Robolectric pour ce qui touche à Android)
+├── architecture-tests/        Tests d'architecture (Konsist) : vérifient que chaque module n'utilise que ce qu'il a le droit d'utiliser
+│   └── src/test/
+│       ├── kotlin/                   Les règles et leurs tests
+│       └── resources/fixtures/       Faux fichiers Kotlin (jamais compilés) qui servent d'exemples pour tester les règles
 ├── build-logic/               Plugins de convention : réglages Gradle communs à tous les modules
 │   └── convention/src/
 │       ├── main/kotlin/              Les plugins (Android, JVM, Hilt, Compose, Robolectric, qualité) et ProjectConfig (SDK, version de Java)
@@ -134,6 +138,8 @@ Une analogie avec un restaurant :
 - **`domain`, la recette** : elle décrit *quoi* faire (« reconnaître trois chocs brefs au dos du téléphone », « ignorer le geste pendant un appel ») sans savoir dans quelle cuisine elle est préparée. C'est du Kotlin pur, testable très rapidement sur des signaux simulés, et il ne dépend de rien.
 - **`data`, la cuisine et le garde-manger** : il sait *comment* aller chercher les ingrédients, c'est-à-dire lire les capteurs du téléphone et enregistrer les réglages.
 - **`app`, la salle** : ce que voit l'utilisateur (les écrans, la tuile) et le service qui prend la capture. C'est aussi là que tout est assemblé.
+
+Ces frontières sont vérifiées automatiquement par des **tests d'architecture** écrits avec **Konsist**, une bibliothèque qui lit le code Kotlin comme du texte structuré (fichiers, packages, imports). Si quelqu'un importe par exemple une classe Android dans `domain`, ou une classe de `data` dans un écran de `app`, `./gradlew test` échoue et la CI devient rouge.
 
 Comme la recette ne dépend pas de la cuisine, on peut rejouer des enregistrements de capteurs dans la détection, sans téléphone, pour vérifier qu'elle reconnaît bien le geste.
 

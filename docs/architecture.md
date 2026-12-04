@@ -25,6 +25,9 @@ Règles :
 - `:domain` ne dépend d'**aucun** autre module ni d'aucune bibliothèque Android.
 - `:data` dépend de `:domain` pour implémenter ses ports.
 - `:app` dépend de `:domain` (use cases, modèles). Il ne dépend de `:data` que pour que Hilt puisse brancher les implémentations : le code de l'UI n'importe jamais de classe de `:data` en dehors du package `di`.
+- Ces règles sont vérifiées par les tests Konsist du module `:architecture-tests` (ADR 0006) :
+  - `:domain` (production et tests) n'importe rien de `android.*`, `androidx.*` (dont DataStore et Compose) ni `com.google.android.*`, et, du projet, que ses propres packages `fr.babeuloula.tapshot.domain` ;
+  - `:app` (production) n'importe `fr.babeuloula.tapshot.data` que depuis son package `di`.
 
 ## 2. Modules
 
@@ -33,6 +36,7 @@ Règles :
 | `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface) |
 | `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports (à venir, epic 3) |
 | `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Détection et règles métier (à venir, epic 2) |
+| `:architecture-tests` | Kotlin JVM (tests seulement) | `fr.babeuloula.tapshot.architecture` | Règles Konsist sur les imports de tous les modules |
 
 ## 3. Build
 
@@ -66,6 +70,7 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Compose Material 3 | (BOM) | Composants et thème Material 3 (SPEC §8) |
 | Compose UI Test | (BOM) | Tests d'interface Compose sous Robolectric |
 | Robolectric | 4.18.1 | Framework Android simulé sur la JVM pour les tests (ADR 0004) |
+| Konsist | 0.18.1 | Tests d'architecture sur les sources Kotlin (ADR 0006) |
 | JUnit 4 | 4.13.2 | Tests des modules Android |
 | JUnit (BOM) | 6.1.3 | JUnit Jupiter pour `:domain` et `build-logic` |
 | ktlint-gradle / ktlint | 14.2.0 / 1.8.0 | Format du code, bloquant |
