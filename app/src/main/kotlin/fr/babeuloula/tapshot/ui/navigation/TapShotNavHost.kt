@@ -1,0 +1,38 @@
+package fr.babeuloula.tapshot.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import fr.babeuloula.tapshot.ui.activation.ActivationRoute
+import fr.babeuloula.tapshot.ui.home.HomeRoute
+
+/**
+ * Graphe de navigation (SPEC §5.4), routes typées. Le retour système, prédictif, remonte la pile.
+ *
+ * @param startDestination premier écran : l'activation tant qu'elle n'a jamais abouti, sinon l'accueil.
+ */
+@Composable
+fun TapShotNavHost(
+    startDestination: Any,
+    modifier: Modifier = Modifier,
+) {
+    val navController = rememberNavController()
+    NavHost(navController = navController, startDestination = startDestination, modifier = modifier) {
+        composable<HomeDestination> {
+            HomeRoute(onOpenActivation = { navController.navigate(ActivationDestination) })
+        }
+        composable<ActivationDestination> {
+            ActivationRoute(
+                onActivated = {
+                    // L'accueil remplace l'activation : le retour ne doit pas y ramener.
+                    navController.navigate(HomeDestination) {
+                        popUpTo(ActivationDestination) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+    }
+}

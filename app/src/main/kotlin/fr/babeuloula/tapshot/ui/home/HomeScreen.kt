@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -26,12 +27,19 @@ import fr.babeuloula.tapshot.R
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 
-/** Accueil relié à son ViewModel : l'état du service est relu à chaque retour dans l'application. */
+/**
+ * Accueil relié à son ViewModel : l'état du service est relu à chaque retour dans l'application.
+ *
+ * @param onOpenActivation ouvre le parcours d'activation, quand le service ne tourne pas.
+ */
 @Composable
-fun HomeRoute(viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeRoute(
+    onOpenActivation: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onEvent(HomeEvent.Resumed) }
-    HomeScreen(state)
+    HomeScreen(state, onOpenActivation)
 }
 
 /**
@@ -41,6 +49,7 @@ fun HomeRoute(viewModel: HomeViewModel = hiltViewModel()) {
 @Composable
 fun HomeScreen(
     state: HomeUiState?,
+    onOpenActivation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -61,6 +70,11 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             state?.let { ServiceStateCard(it.serviceState) }
+            if (state != null && state.serviceState != ServiceState.RUNNING) {
+                Button(onClick = onOpenActivation, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_open_activation))
+                }
+            }
         }
     }
 }
@@ -99,6 +113,6 @@ private val ServiceState.label: Int
 @Composable
 private fun HomeScreenPreview() {
     TapShotTheme(dynamicColor = false) {
-        HomeScreen(HomeUiState(ServiceState.RUNNING))
+        HomeScreen(HomeUiState(ServiceState.STOPPED), onOpenActivation = {})
     }
 }

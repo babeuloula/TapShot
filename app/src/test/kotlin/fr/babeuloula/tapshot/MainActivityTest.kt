@@ -3,13 +3,21 @@ package fr.babeuloula.tapshot
 import android.app.Application
 import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dagger.hilt.android.HiltAndroidApp
+import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
+import fr.babeuloula.tapshot.di.ServiceModule
+import fr.babeuloula.tapshot.domain.fixtures.FakeServiceStatusRepository
+import fr.babeuloula.tapshot.domain.model.ServiceState
+import fr.babeuloula.tapshot.domain.port.ServiceStatusRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,10 +28,16 @@ import org.robolectric.annotation.Config
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** `MainActivity` affiche l'interface Compose d'un bord à l'autre de l'écran, avec le retour prédictif. */
+/**
+ * `MainActivity` affiche l'interface Compose d'un bord à l'autre de l'écran, avec le retour prédictif,
+ * et le parcours d'activation au premier lancement (SPEC §4.1), sur le vrai graphe Hilt où seul
+ * l'état du service est simulé.
+ */
+@OptIn(ExperimentalTestApi::class)
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
+@UninstallModules(ServiceModule::class)
 class MainActivityTest {
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
@@ -31,11 +45,22 @@ class MainActivityTest {
     @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    private val service = FakeServiceStatusRepository(ServiceState.DISABLED)
+
+    @BindValue
+    @JvmField
+    val serviceStatus: ServiceStatusRepository = service
+
     @Test
-    fun `shows the app name, what it does and the state of the service`() {
-        composeRule.onNodeWithText("TapShot").assertIsDisplayed()
-        composeRule.onNodeWithText("Tap the back of your phone to take a screenshot.").assertIsDisplayed()
-        composeRule.onNodeWithText("The TapShot service is turned off", substring = true).assertIsDisplayed()
+    fun `guides the first launch through the activation, then moves on by itself once the service runs`() {
+        composeRule.onNodeWithText("Turn on the TapShot service").assertIsDisplayed()
+
+        service.state.value = ServiceState.RUNNING
+        // La fin du parcours est enregistrée dans le vrai DataStore, hors du fil principal.
+        composeRule.waitUntilExactlyOneExists(hasText("The gesture is active", substring = true), TIMEOUT_MS)
+
+        composeRule.onNodeWithText("The gesture is active", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Turn on the TapShot service").assertDoesNotExist()
     }
 
     /**
@@ -70,5 +95,6 @@ class MainActivityTest {
     private companion object {
         // Relatif au module :app, dossier de travail des tests unitaires Gradle.
         const val MANIFEST = "src/main/AndroidManifest.xml"
+        const val TIMEOUT_MS = 5_000L
     }
 }

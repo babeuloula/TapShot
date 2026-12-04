@@ -6,4 +6,14 @@
     <string name="service_state_running">Le geste est actif : tapez au dos du téléphone pour prendre une capture d\'écran.</string>
     <string name="service_state_stopped">Le service TapShot est activé mais Android l\'a arrêté. Désactivez-le puis réactivez-le dans les réglages d\'accessibilité.</string>
     <string name="service_state_disabled">Le service TapShot est désactivé : activez-le dans les réglages d\'accessibilité pour que le geste fonctionne.</string>
+    <string name="home_open_activation">Activer le service</string>
+    <string name="activation_title">Activez le service TapShot</string>
+    <string name="activation_why">Android ne laisse une application prendre une capture d\'écran que par un service d\'accessibilité. TapShot en a besoin, et ne s\'en sert pour rien d\'autre.</string>
+    <string name="activation_promises_title">Ce que TapShot ne fait jamais</string>
+    <string name="activation_promise_screen">Il ne lit jamais ce qui est affiché : le service ne peut pas le voir et ne reçoit aucun événement d\'accessibilité.</string>
+    <string name="activation_promise_network">Il n\'a pas accès à Internet : rien ne sort de votre téléphone.</string>
+    <string name="activation_promise_permissions">Il ne demande aucune autre permission que la vibration.</string>
+    <string name="activation_steps">Dans les réglages d\'accessibilité, ouvrez « Applications installées » (ou « Applications téléchargées »), choisissez TapShot et activez-le, puis revenez dans TapShot : il passera seul à la suite.</string>
+    <string name="activation_stopped">Le service est activé mais Android l\'a arrêté : désactivez-le puis réactivez-le.</string>
+    <string name="activation_open_settings">Ouvrir les réglages d\'accessibilité</string>
 </resources>

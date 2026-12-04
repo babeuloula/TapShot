@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.tapshot.android.hilt)
     alias(libs.plugins.tapshot.android.compose)
     alias(libs.plugins.tapshot.android.robolectric)
+    // Routes de navigation typées (@Serializable).
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -46,6 +48,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.kotlinx.serialization.core)
 
     // Format des traces et signaux du domaine pour les outils développeur (SPEC §10) : jamais en release.
     debugImplementation(testFixtures(project(":domain")))

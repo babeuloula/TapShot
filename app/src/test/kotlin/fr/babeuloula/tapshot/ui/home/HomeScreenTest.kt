@@ -3,8 +3,10 @@ package fr.babeuloula.tapshot.ui.home
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,6 +32,27 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `offers the activation only while the service does not run`() {
+        var opened = 0
+        compose.setContent {
+            TapShotTheme(
+                dynamicColor = false,
+            ) { HomeScreen(HomeUiState(ServiceState.DISABLED), onOpenActivation = { opened++ }) }
+        }
+
+        compose.onNodeWithText("Turn the service on").performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `offers no activation while the service runs`() {
+        show(ServiceState.RUNNING)
+
+        compose.onNodeWithText("Turn the service on").assertDoesNotExist()
+    }
+
+    @Test
     fun `explains a service stopped by Android`() {
         show(ServiceState.STOPPED)
 
@@ -37,6 +60,10 @@ class HomeScreenTest {
     }
 
     private fun show(state: ServiceState) {
-        compose.setContent { TapShotTheme(dynamicColor = false) { HomeScreen(HomeUiState(state)) } }
+        compose.setContent {
+            TapShotTheme(
+                dynamicColor = false,
+            ) { HomeScreen(HomeUiState(state), onOpenActivation = {}) }
+        }
     }
 }

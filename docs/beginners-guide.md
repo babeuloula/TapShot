@@ -53,6 +53,9 @@ Tout ce qui n'est pas du code : textes traduits (`strings.xml`), icônes, couleu
 ### Activity
 Un « écran » au sens Android, et le point d'entrée de l'interface. TapShot n'en a qu'une (`MainActivity`) ; les différents écrans sont dessinés en Compose à l'intérieur.
 
+### Navigation
+Le passage d'un écran à l'autre (activation, accueil…) est géré par **Navigation Compose**. Chaque écran a une « destination » (`ui/navigation/Destinations.kt`) ; le bouton retour d'Android remonte la pile des écrans visités.
+
 ### Hilt (injection de dépendances)
 Une classe a souvent besoin d'autres objets pour travailler : une horloge, la source des capteurs… Plutôt que de les créer elle-même, elle les reçoit dans son constructeur. **Hilt** se charge de fabriquer ces objets et de les lui fournir. Avantage : dans un test, on peut lui donner une fausse horloge ou de faux capteurs.
 - `@HiltAndroidApp` sur `TapShotApplication` démarre Hilt au lancement de l'application.
