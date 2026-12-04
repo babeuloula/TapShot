@@ -26,6 +26,7 @@ class TapSequenceRecognizer(
     private var count = 0
     private var lastTapNanos = Long.MIN_VALUE
     private var cooldownUntilNanos = Long.MIN_VALUE
+    private val abandonAfterNanos = (config.maxGap + config.maxFall * 2).inWholeNanoseconds
 
     /** Fait avancer la séquence d'un tap candidat ; renvoie les événements qui en découlent, dans l'ordre. */
     fun onTap(tap: DetectedTap): List<GestureEvent> {
@@ -45,9 +46,13 @@ class TapSequenceRecognizer(
     /**
      * Signale le temps qui passe (à chaque échantillon) : une séquence entamée dont le tap suivant
      * n'est pas venu dans `maxGap` est abandonnée, avec une progression remise à zéro.
+     *
+     * Un tap n'est confirmé par le détecteur qu'à la fin de son choc, jusqu'à `maxFall` après son
+     * pic : l'abandon attend donc `maxGap` plus deux fois `maxFall`, pour qu'un tap dont le pic est
+     * arrivé à temps ne soit jamais pris pour le début d'une nouvelle séquence.
      */
     fun onTime(nowNanos: Long): GestureEvent? {
-        if (count == 0 || nowNanos - lastTapNanos <= config.maxGap.inWholeNanoseconds) return null
+        if (count == 0 || nowNanos - lastTapNanos <= abandonAfterNanos) return null
         count = 0
         return GestureEvent.SequenceProgress(nowNanos, 0, config.tapCount)
     }
