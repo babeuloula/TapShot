@@ -37,4 +37,25 @@
     <string name="battery_open_settings">Open the battery optimization</string>
     <string name="battery_skip">Skip this step</string>
     <string name="battery_continue">Continue</string>
+    <!-- Accueil : calibration, et écran de calibration (SPEC §3.4, §4.3). -->
+    <string name="home_calibration_none">The gesture is not calibrated yet: default values are used.</string>
+    <string name="home_calibration_done">Gesture calibrated for %1$s.</string>
+    <string name="home_calibration_outdated">The calibration was made for another number of taps: calibrate again for %1$s.</string>
+    <string name="home_calibrate">Calibrate the gesture</string>
+    <string name="home_recalibrate">Calibrate again</string>
+    <string name="calibration_title">Calibrate the gesture</string>
+    <string name="calibration_intro">TapShot learns how you tap: hold the phone still for 3 seconds, do the gesture 5 times, then try it 3 times to check.</string>
+    <string name="calibration_no_screenshot">No screenshot is taken while this screen is open.</string>
+    <string name="calibration_start">Start</string>
+    <string name="calibration_still_title">Hold the phone still</string>
+    <string name="calibration_still_hint">Hold it in your hand as usual, without moving it.</string>
+    <string name="calibration_gestures_hint">Leave a short pause between two gestures.</string>
+    <string name="calibration_gesture_progress">Gesture %1$d of %2$d</string>
+    <string name="calibration_verify_title">Check the calibration</string>
+    <string name="calibration_verify_rate">Success rate: %1$d%%</string>
+    <string name="calibration_verify_missed">Some attempts were missed: save anyway, or start again tapping more firmly.</string>
+    <string name="calibration_save">Save</string>
+    <string name="calibration_restart">Start again</string>
+    <string name="calibration_failed_title">Not enough gestures recognized</string>
+    <string name="calibration_animation_description">Animation: %1$s on the back of the phone</string>
 </resources>

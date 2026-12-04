@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import fr.babeuloula.tapshot.domain.model.ServiceState
+import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -37,7 +38,13 @@ class HomeScreenTest {
         compose.setContent {
             TapShotTheme(
                 dynamicColor = false,
-            ) { HomeScreen(HomeUiState(ServiceState.DISABLED), onOpenActivation = { opened++ }) }
+            ) {
+                HomeScreen(
+                    HomeUiState(ServiceState.DISABLED),
+                    onOpenActivation = { opened++ },
+                    onOpenCalibration = {},
+                )
+            }
         }
 
         compose.onNodeWithText("Turn the service on").performClick()
@@ -59,11 +66,46 @@ class HomeScreenTest {
         compose.onNodeWithText("Android has stopped it", substring = true).assertIsDisplayed()
     }
 
+    @Test
+    fun `offers to calibrate a gesture not calibrated yet`() {
+        var opened = 0
+        show(HomeUiState(ServiceState.RUNNING), onOpenCalibration = { opened++ })
+
+        compose.onNodeWithText("not calibrated yet", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Calibrate the gesture").performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `says for how many taps the gesture is calibrated`() {
+        show(HomeUiState(ServiceState.RUNNING, tapCount = TapCount.TWO, calibrated = true))
+
+        compose.onNodeWithText("Gesture calibrated for 2 taps.").assertIsDisplayed()
+        compose.onNodeWithText("Calibrate again").assertIsDisplayed()
+    }
+
+    @Test
+    fun `offers to calibrate again after a change of the number of taps`() {
+        show(
+            HomeUiState(ServiceState.RUNNING, tapCount = TapCount.THREE, calibrated = true, calibrationOutdated = true),
+        )
+
+        compose.onNodeWithText("calibrate again for 3 taps", substring = true).assertIsDisplayed()
+    }
+
     private fun show(state: ServiceState) {
+        show(HomeUiState(state))
+    }
+
+    private fun show(
+        state: HomeUiState,
+        onOpenCalibration: () -> Unit = {},
+    ) {
         compose.setContent {
-            TapShotTheme(
-                dynamicColor = false,
-            ) { HomeScreen(HomeUiState(state), onOpenActivation = {}) }
+            TapShotTheme(dynamicColor = false) {
+                HomeScreen(state, onOpenActivation = {}, onOpenCalibration = onOpenCalibration)
+            }
         }
     }
 }

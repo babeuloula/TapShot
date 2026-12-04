@@ -59,4 +59,14 @@ class ModelsTest {
 
         assertEquals(DetectionConfig.from(TapCount.TWO, Sensitivity(4), calibration = null), settings.detectionConfig())
     }
+
+    @Test
+    fun `a calibration made for the other number of taps is outdated`() {
+        val calibration =
+            CalibrationResult(3f, 0.1f, 400.milliseconds, TapCount.TWO, Instant.parse("2026-12-04T10:00:00Z"))
+
+        assertFalse(Settings(tapCount = TapCount.TWO).calibrationOutdated)
+        assertFalse(Settings(tapCount = TapCount.TWO, calibration = calibration).calibrationOutdated)
+        assertTrue(Settings(tapCount = TapCount.THREE, calibration = calibration).calibrationOutdated)
+    }
 }

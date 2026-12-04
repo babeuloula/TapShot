@@ -32,4 +32,24 @@
     <string name="battery_open_settings">Ouvrir l\'optimisation de la batterie</string>
     <string name="battery_skip">Passer cette étape</string>
     <string name="battery_continue">Continuer</string>
+    <string name="home_calibration_none">Le geste n\'est pas encore calibré : les valeurs par défaut sont utilisées.</string>
+    <string name="home_calibration_done">Geste calibré pour %1$s.</string>
+    <string name="home_calibration_outdated">La calibration a été faite pour un autre nombre de taps : recalibrez pour %1$s.</string>
+    <string name="home_calibrate">Calibrer le geste</string>
+    <string name="home_recalibrate">Recalibrer</string>
+    <string name="calibration_title">Calibrer le geste</string>
+    <string name="calibration_intro">TapShot apprend votre façon de taper : tenez le téléphone immobile 3 secondes, faites 5 fois le geste, puis essayez-le 3 fois pour vérifier.</string>
+    <string name="calibration_no_screenshot">Aucune capture n\'est prise tant que cet écran est ouvert.</string>
+    <string name="calibration_start">Commencer</string>
+    <string name="calibration_still_title">Tenez le téléphone immobile</string>
+    <string name="calibration_still_hint">Tenez-le en main comme d\'habitude, sans bouger.</string>
+    <string name="calibration_gestures_hint">Laissez une courte pause entre deux gestes.</string>
+    <string name="calibration_gesture_progress">Geste %1$d sur %2$d</string>
+    <string name="calibration_verify_title">Vérifiez la calibration</string>
+    <string name="calibration_verify_rate">Taux de réussite : %1$d %%</string>
+    <string name="calibration_verify_missed">Des essais ont été manqués : enregistrez quand même, ou recommencez en tapant plus franchement.</string>
+    <string name="calibration_save">Enregistrer</string>
+    <string name="calibration_restart">Recommencer</string>
+    <string name="calibration_failed_title">Pas assez de gestes reconnus</string>
+    <string name="calibration_animation_description">Animation : %1$s au dos du téléphone</string>
 </resources>

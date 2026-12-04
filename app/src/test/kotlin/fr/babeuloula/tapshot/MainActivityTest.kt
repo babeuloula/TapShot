@@ -22,7 +22,11 @@ import fr.babeuloula.tapshot.di.ServiceModule
 import fr.babeuloula.tapshot.domain.fixtures.FakeServiceStatusRepository
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.port.ServiceStatusRepository
+import fr.babeuloula.tapshot.domain.port.TestMode
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
+import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
@@ -56,6 +61,9 @@ class MainActivityTest {
     @JvmField
     val serviceStatus: ServiceStatusRepository = service
 
+    @Inject
+    lateinit var testMode: TestMode
+
     @Test
     fun `guides the first launch through the activation, then moves on by itself once the service runs`() {
         exemptFromBatteryOptimization()
@@ -77,6 +85,23 @@ class MainActivityTest {
         composeRule.onNodeWithText("Skip this step").performScrollTo().performClick()
 
         composeRule.onNodeWithText("The gesture is active", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `opens the calibration from home, in test mode until the user leaves it`() {
+        hiltRule.inject()
+        exemptFromBatteryOptimization()
+        service.state.value = ServiceState.RUNNING
+        composeRule.waitUntilExactlyOneExists(hasText("The gesture is active", substring = true), TIMEOUT_MS)
+
+        composeRule.onNodeWithText("Calibrate the gesture").performClick()
+
+        composeRule.onNodeWithText("Start").assertIsDisplayed()
+        assertTrue(runBlocking { testMode.isActive().first() })
+
+        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        composeRule.onNodeWithText("The gesture is active", substring = true).assertIsDisplayed()
+        assertFalse(runBlocking { testMode.isActive().first() })
     }
 
     private fun exemptFromBatteryOptimization() {

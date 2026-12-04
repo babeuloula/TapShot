@@ -5,6 +5,7 @@ import fr.babeuloula.tapshot.domain.fixtures.FakeDeviceStateProvider
 import fr.babeuloula.tapshot.domain.fixtures.FakeScreenStateMonitor
 import fr.babeuloula.tapshot.domain.fixtures.FakeSensorStream
 import fr.babeuloula.tapshot.domain.fixtures.FakeSettingsRepository
+import fr.babeuloula.tapshot.domain.fixtures.FakeTestMode
 import fr.babeuloula.tapshot.domain.fixtures.FeedbackLog
 import fr.babeuloula.tapshot.domain.fixtures.RecordingHapticFeedback
 import fr.babeuloula.tapshot.domain.fixtures.aGesture
@@ -109,7 +110,7 @@ class GestureDetectionSessionTest {
                 screenStateMonitor = screen,
                 sensorStream = sensors,
                 gateKeeper = GateKeeper(allGates(), FakeDeviceStateProvider()),
-                gestureResponse = GestureResponse(haptic, ScreenshotAction(connection)),
+                gestureResponse = GestureResponse(haptic, ScreenshotAction(connection), FakeTestMode()),
                 detectionDispatcher = dispatcher,
             )
         return GestureDetectionSession(detection, connection)

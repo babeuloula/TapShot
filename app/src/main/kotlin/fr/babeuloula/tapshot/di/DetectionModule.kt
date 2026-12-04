@@ -13,6 +13,7 @@ import fr.babeuloula.tapshot.domain.port.HapticFeedback
 import fr.babeuloula.tapshot.domain.port.ScreenStateMonitor
 import fr.babeuloula.tapshot.domain.port.SensorStream
 import fr.babeuloula.tapshot.domain.port.SettingsRepository
+import fr.babeuloula.tapshot.domain.port.TestMode
 import fr.babeuloula.tapshot.domain.service.GestureResponse
 import fr.babeuloula.tapshot.domain.usecase.RunGestureDetection
 import fr.babeuloula.tapshot.service.ScreenshotAction
@@ -37,7 +38,8 @@ abstract class DetectionModule {
         fun provideGestureResponse(
             haptic: HapticFeedback,
             action: GestureAction,
-        ): GestureResponse = GestureResponse(haptic, action)
+            testMode: TestMode,
+        ): GestureResponse = GestureResponse(haptic, action, testMode)
 
         @Provides
         fun provideRunGestureDetection(

@@ -1,5 +1,6 @@
 package fr.babeuloula.tapshot.domain.service
 
+import fr.babeuloula.tapshot.domain.fixtures.FakeTestMode
 import fr.babeuloula.tapshot.domain.fixtures.FeedbackLog
 import fr.babeuloula.tapshot.domain.fixtures.RecordingGestureAction
 import fr.babeuloula.tapshot.domain.fixtures.RecordingHapticFeedback
@@ -12,7 +13,8 @@ import org.junit.jupiter.api.Test
 class GestureResponseTest {
     private val log = FeedbackLog()
     private val action = RecordingGestureAction(log)
-    private val response = GestureResponse(RecordingHapticFeedback(log), action)
+    private val testMode = FakeTestMode()
+    private val response = GestureResponse(RecordingHapticFeedback(log), action, testMode)
 
     @Test
     fun `vibrates then takes the action`() =
@@ -35,5 +37,17 @@ class GestureResponseTest {
             action.result = false
 
             assertFalse(response.respond(withVibration = true))
+        }
+
+    @Test
+    fun `does not respond in test mode`() =
+        runTest {
+            testMode.enter()
+
+            assertFalse(response.respond(withVibration = true))
+            assertEquals(emptyList<String>(), log.calls)
+
+            testMode.leave()
+            assertTrue(response.respond(withVibration = true))
         }
 }

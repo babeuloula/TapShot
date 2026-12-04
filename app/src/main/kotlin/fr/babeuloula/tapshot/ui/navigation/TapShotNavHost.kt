@@ -6,6 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import fr.babeuloula.tapshot.ui.activation.ActivationRoute
+import fr.babeuloula.tapshot.ui.calibration.CalibrationRoute
 import fr.babeuloula.tapshot.ui.home.HomeRoute
 
 /**
@@ -21,7 +22,13 @@ fun TapShotNavHost(
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = startDestination, modifier = modifier) {
         composable<HomeDestination> {
-            HomeRoute(onOpenActivation = { navController.navigate(ActivationDestination) })
+            HomeRoute(
+                onOpenActivation = { navController.navigate(ActivationDestination) },
+                onOpenCalibration = { navController.navigate(CalibrationDestination) },
+            )
+        }
+        composable<CalibrationDestination> {
+            CalibrationRoute(onDone = { navController.popBackStack() })
         }
         composable<ActivationDestination> {
             ActivationRoute(

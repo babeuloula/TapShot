@@ -20,6 +20,13 @@ data class Settings(
     val calibration: CalibrationResult? = null,
     val onboardingDone: Boolean = false,
 ) {
+    /**
+     * Vrai quand la calibration a été faite pour l'autre nombre de taps : son seuil sert encore, mais
+     * pas son intervalle maximal ; l'application propose de recalibrer (SPEC §3.4, §14).
+     */
+    val calibrationOutdated: Boolean
+        get() = calibration != null && calibration.tapCount != tapCount
+
     /** Configuration de détection qui découle de ces réglages. */
     fun detectionConfig(): DetectionConfig = DetectionConfig.from(tapCount, sensitivity, calibration)
 }
