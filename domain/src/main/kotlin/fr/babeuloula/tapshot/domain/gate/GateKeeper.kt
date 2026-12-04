@@ -1,6 +1,7 @@
 package fr.babeuloula.tapshot.domain.gate
 
 import fr.babeuloula.tapshot.domain.model.GateId
+import fr.babeuloula.tapshot.domain.model.Posture
 import fr.babeuloula.tapshot.domain.port.DeviceStateProvider
 
 /**
@@ -14,11 +15,18 @@ class GateKeeper(
     private val gates: Set<GestureGate>,
     private val deviceState: DeviceStateProvider,
 ) {
-    /** Premier garde-fou activé ([enabled]) qui bloque le geste, ou `null` si le geste passe. */
-    fun blockingGate(enabled: Set<GateId>): GateId? {
+    /**
+     * Premier garde-fou activé ([enabled]) qui bloque le geste, ou `null` si le geste passe.
+     *
+     * @param posture position du téléphone au moment du geste.
+     */
+    fun blockingGate(
+        enabled: Set<GateId>,
+        posture: Posture,
+    ): GateId? {
         val active = gates.filter { it.id in enabled }.sortedBy { it.id }
         if (active.isEmpty()) return null
-        val context = GateContext(deviceState.current())
+        val context = GateContext(deviceState.current(), posture)
         return active.firstOrNull { it.blocks(context) }?.id
     }
 }

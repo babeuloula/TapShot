@@ -53,6 +53,17 @@ Quand la séquence est reconnue, `GateKeeper` évalue les garde-fous activés (a
 
 Les capteurs ne sont écoutés que lorsque le geste est activé et l'écran allumé (`RunGestureDetection`). Chaque reprise de l'écoute repart de zéro : une séquence coupée par l'extinction de l'écran ne se termine jamais.
 
+### Posture (`PostureTracker`)
+
+| Règle | Valeur de départ |
+|---|---|
+| Gravité estimée par un passe-bas lent | coupure ≈ 0,3 Hz |
+| À plat : \|gravité Z\| ≥ … | 9,3 m/s² |
+| Immobile : médiane de la rotation sur la dernière seconde ≤ … (sans gyroscope : médiane de l'écart à la gravité ≤ …) | 0,05 rad/s (0,15 m/s²) |
+| Proximité : dernier état mesuré ; inconnue sans capteur | |
+
+La médiane plutôt que le maximum : les taps sur une table sont brefs et ne la font pas monter, la main qui tient le téléphone presque à plat si (ADR 0014).
+
 ## 6. Sensibilité
 
 Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008).

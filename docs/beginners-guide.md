@@ -123,6 +123,7 @@ TapShot/
 ├── config/detekt/detekt.yml   Réglages de detekt (analyse statique)
 ├── data/                      Module « données » : capteurs, réglages enregistrés, état du téléphone
 │   ├── src/main/kotlin/…/sensor/     AndroidSensorStream : écoute l'accéléromètre, le gyroscope et la proximité du téléphone
+│   ├── src/main/kotlin/…/device/     État du téléphone : appel en cours, écran verrouillé, écran allumé ou éteint
 │   ├── src/main/kotlin/…/settings/   DataStoreSettingsRepository : enregistre les réglages et la calibration (DataStore)
 │   ├── src/main/kotlin/…/di/         Modules Hilt : disent quelle classe de data fournir pour chaque interface du domaine
 │   ├── src/test/                     Tests unitaires (Robolectric pour le SensorManager)

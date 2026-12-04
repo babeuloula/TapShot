@@ -3,6 +3,7 @@ package fr.babeuloula.tapshot.domain.fixtures
 import fr.babeuloula.tapshot.domain.gate.GateContext
 import fr.babeuloula.tapshot.domain.model.DeviceState
 import fr.babeuloula.tapshot.domain.model.GateId
+import fr.babeuloula.tapshot.domain.model.Posture
 import fr.babeuloula.tapshot.domain.model.SensorType
 import fr.babeuloula.tapshot.domain.model.Settings
 import fr.babeuloula.tapshot.domain.model.TapCount
@@ -101,7 +102,7 @@ class FakesTest {
     @Test
     fun `the fake gate answers as told and records what it saw`() {
         val gate = FakeGestureGate(GateId.FLAT, blocking = true)
-        val context = GateContext(DeviceState(isInCall = false, isLocked = true))
+        val context = GateContext(DeviceState(isInCall = false, isLocked = true), Posture.UNKNOWN)
 
         assertTrue(gate.blocks(context))
         assertEquals(listOf(context), gate.contexts)

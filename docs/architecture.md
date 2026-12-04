@@ -35,7 +35,7 @@ Règles :
 | Module | Type | Package | Rôle |
 |---|---|---|---|
 | `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface) |
-| `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports : `sensor` (`AndroidSensorStream`), `settings` (`DataStoreSettingsRepository`), modules Hilt dans `di` |
+| `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports : `sensor` (`AndroidSensorStream`), `settings` (`DataStoreSettingsRepository`), `device` (état du téléphone et de l'écran), modules Hilt dans `di` |
 | `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Modèles (`model`), détection et règles métier ; signaux synthétiques de test (`testFixtures`) |
 | `:architecture-tests` | Kotlin JVM (tests seulement) | `fr.babeuloula.tapshot.architecture` | Règles Konsist sur les imports de tous les modules |
 
@@ -107,6 +107,7 @@ TapShot ne demande que `android.permission.VIBRATE` (SPEC §13). La tâche `chec
 | `DetectionConfig` | Tous les paramètres de la détection, valeurs de départ de la SPEC §3 ; `effectiveThreshold` = seuil × sensibilité ; `from(tapCount, sensitivity, calibration)` |
 | `CalibrationResult` | Seuil, bruit de fond, intervalle maximal, nombre de taps, date |
 | `DeviceState` | Ce que seul Android sait au moment du geste : appel en cours, écran verrouillé |
+| `Posture` | Position du téléphone au moment du geste : proximité (ou inconnue), à plat et immobile |
 | `GateId` | Garde-fous : appel, poche, à plat, écran de verrouillage |
 | `GestureEvent` | `TapCandidate`, `SequenceProgress` (0 = séquence abandonnée), `GestureDetected`, `GestureBlocked(gate)` |
 | `Settings` | Réglages enregistrés (SPEC §6) et `detectionConfig()` |
@@ -121,6 +122,7 @@ La proximité et la posture (à plat et immobile) se lisent dans le flux des cap
 | `TapCandidateDetector` | Repère les chocs qui remplissent les critères d'un tap (SPEC §3.2, ADR 0009) et mesure l'énergie qui les précède |
 | `TapSequenceRecognizer` | Reconnaît N taps bien espacés après un moment de calme, puis observe un cooldown (SPEC §3.3, ADR 0010) |
 | `GesturePipeline` | Assemble la chaîne : échantillons → détecteur → séquence → garde-fous (ADR 0011) |
+| `PostureTracker` | Proximité et position « à plat et immobile », lues dans le flux des capteurs (ADR 0014) |
 | `GestureResponse` | Vibration (si activée) puis action (SPEC §3.6) |
 | `SignalWindow` | Historique glissant de valeurs horodatées, sans allocation par échantillon |
 
@@ -128,7 +130,7 @@ L'algorithme et ses seuils sont détaillés dans [detection.md](detection.md).
 
 ### Garde-fous (`domain/gate`)
 
-`GestureGate` : un garde-fou (`id`, `blocks(GateContext)`), évalué seulement quand un geste est reconnu. `GateKeeper` évalue, dans l'ordre de `GateId`, ceux activés dans les réglages, avec l'état du téléphone du moment.
+`GestureGate` : un garde-fou (`id`, `blocks(GateContext)` ; le contexte réunit `DeviceState` et `Posture`), évalué seulement quand un geste est reconnu. `GateKeeper` évalue, dans l'ordre de `GateId`, ceux activés dans les réglages, avec l'état du téléphone du moment.
 
 ### Ports (`domain/port`)
 
@@ -137,8 +139,8 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 | Port | Rôle | Implémentation |
 |---|---|---|
 | `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement ; capteurs présents | `AndroidSensorStream` (`:data`) |
-| `DeviceStateProvider` | Appel en cours, écran verrouillé | `:data`, epic 3 |
-| `ScreenStateMonitor` | Écran allumé ou éteint | `:data`, epic 3 |
+| `DeviceStateProvider` | Appel en cours, écran verrouillé | `AndroidDeviceStateProvider` (`:data`) |
+| `ScreenStateMonitor` | Écran allumé ou éteint | `AndroidScreenStateMonitor` (`:data`) |
 | `SettingsRepository` | Réglages enregistrés, lus et modifiés | `DataStoreSettingsRepository` (`:data`) |
 | `GestureAction` | Action du geste (capture d'écran) | `:app`, epic 5 |
 | `HapticFeedback` | Vibration du geste reconnu | `:app`, epic 5 |
@@ -164,4 +166,8 @@ Des signaux fonctions du temps qui s'additionnent (`stillNoise(2.seconds) + aTap
 
 `DataStoreSettingsRepository` implémente `SettingsRepository` sur un DataStore Preferences (`settings.preferences_pb`), avec les clés et défauts de la SPEC §6. La calibration est rangée en cinq clés `calibration_*` écrites ensemble ; elle n'existe que si elles sont toutes là et cohérentes. Une valeur illisible retombe sur le défaut.
 
-Câblage Hilt : `data/di/SettingsModule` (DataStore unique), `data/di/SensorModule` lie `SensorStream` à `AndroidSensorStream` et fournit le `SensorManager`.
+### État du téléphone (`data/device`, ADR 0014)
+
+`AndroidDeviceStateProvider` lit l'appel en cours dans `AudioManager.mode` (sonnerie, appel, VoIP…) et l'écran de verrouillage dans `KeyguardManager`, sans permission. `AndroidScreenStateMonitor` émet `PowerManager.isInteractive` puis suit `SCREEN_ON` / `SCREEN_OFF` par un récepteur dynamique, non exporté, enregistré le temps de la collecte.
+
+Câblage Hilt : `data/di/DeviceModule`, `data/di/SettingsModule` (DataStore unique), `data/di/SensorModule` lie `SensorStream` à `AndroidSensorStream` et fournit le `SensorManager`.

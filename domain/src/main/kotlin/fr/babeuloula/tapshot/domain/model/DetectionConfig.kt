@@ -28,6 +28,11 @@ import kotlin.time.Duration.Companion.seconds
  * @property cooldown période après un geste pendant laquelle rien n'est détecté.
  * @property highPassCutoffHz fréquence de coupure du filtre passe-haut qui retire la gravité.
  * @property backTapSign signe du premier pic sur l'axe Z pour un tap au dos (+1 : vers l'utilisateur).
+ * @property flatGravity gravité minimale sur l'axe Z pour un téléphone posé à plat, en m/s².
+ * @property stillnessWindow fenêtre sur laquelle le téléphone doit être immobile pour être « posé ».
+ * @property maxStillRotation rotation médiane maximale d'un téléphone posé, en rad/s.
+ * @property maxStillAcceleration écart médian maximal à la gravité d'un téléphone posé sans
+ * gyroscope, en m/s².
  */
 data class DetectionConfig(
     val tapCount: TapCount = TapCount.DEFAULT,
@@ -47,6 +52,10 @@ data class DetectionConfig(
     val cooldown: Duration = 1.5.seconds,
     val highPassCutoffHz: Float = 2f,
     val backTapSign: Int = 1,
+    val flatGravity: Float = 9.3f,
+    val stillnessWindow: Duration = 1.seconds,
+    val maxStillRotation: Float = 0.05f,
+    val maxStillAcceleration: Float = 0.15f,
 ) {
     init {
         require(threshold > 0f) { "Threshold must be positive, was $threshold" }

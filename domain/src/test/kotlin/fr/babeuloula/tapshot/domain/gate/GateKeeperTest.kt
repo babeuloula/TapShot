@@ -4,6 +4,7 @@ import fr.babeuloula.tapshot.domain.fixtures.FakeDeviceStateProvider
 import fr.babeuloula.tapshot.domain.fixtures.FakeGestureGate
 import fr.babeuloula.tapshot.domain.model.DeviceState
 import fr.babeuloula.tapshot.domain.model.GateId
+import fr.babeuloula.tapshot.domain.model.Posture
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -16,7 +17,7 @@ class GateKeeperTest {
 
     @Test
     fun `lets the gesture through when no gate blocks`() {
-        assertNull(keeper.blockingGate(GateId.entries.toSet()))
+        assertNull(keeper.blockingGate(GateId.entries.toSet(), Posture.UNKNOWN))
     }
 
     @Test
@@ -24,27 +25,28 @@ class GateKeeperTest {
         inCall.blocking = true
         flat.blocking = true
 
-        assertEquals(GateId.IN_CALL, keeper.blockingGate(GateId.entries.toSet()))
+        assertEquals(GateId.IN_CALL, keeper.blockingGate(GateId.entries.toSet(), Posture.UNKNOWN))
     }
 
     @Test
     fun `ignores the gates disabled in the settings`() {
         inCall.blocking = true
 
-        assertNull(keeper.blockingGate(setOf(GateId.FLAT)))
+        assertNull(keeper.blockingGate(setOf(GateId.FLAT), Posture.UNKNOWN))
         assertEquals(0, inCall.contexts.size)
     }
 
     @Test
-    fun `gives the gates the device state of the moment`() {
-        keeper.blockingGate(setOf(GateId.IN_CALL))
+    fun `gives the gates the device state and the posture of the moment`() {
+        val posture = Posture(proximityNear = true, isLyingFlat = false)
+        keeper.blockingGate(setOf(GateId.IN_CALL), posture)
 
-        assertEquals(DeviceState(isInCall = true, isLocked = false), inCall.contexts.single().device)
+        assertEquals(GateContext(DeviceState(isInCall = true, isLocked = false), posture), inCall.contexts.single())
     }
 
     @Test
     fun `does not read the device state when every gate is disabled`() {
-        assertNull(keeper.blockingGate(emptySet()))
+        assertNull(keeper.blockingGate(emptySet(), Posture.UNKNOWN))
         assertEquals(0, deviceState.reads)
     }
 }

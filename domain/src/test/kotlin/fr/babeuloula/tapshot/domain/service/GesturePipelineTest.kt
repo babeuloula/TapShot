@@ -2,6 +2,7 @@ package fr.babeuloula.tapshot.domain.service
 
 import fr.babeuloula.tapshot.domain.fixtures.FakeDeviceStateProvider
 import fr.babeuloula.tapshot.domain.fixtures.FakeGestureGate
+import fr.babeuloula.tapshot.domain.fixtures.Gravity
 import fr.babeuloula.tapshot.domain.fixtures.Signal
 import fr.babeuloula.tapshot.domain.fixtures.aGesture
 import fr.babeuloula.tapshot.domain.fixtures.aTap
@@ -95,6 +96,29 @@ class GesturePipelineTest {
             assertEquals(1, events.filterIsInstance<GestureDetected>().size)
             assertEquals(1, gate.contexts.size)
             assertEquals(1, deviceState.reads)
+        }
+
+    @Test
+    fun `gates see whether the phone lies flat at the moment of the gesture`() =
+        runTest {
+            val gate = FakeGestureGate(GateId.FLAT)
+            val onTable =
+                aGesture(count = 2, firstAt = 1.5.seconds) +
+                    stillNoise(3.seconds, noise = 0.02f, rotationNoise = 0.002f)
+            val pipeline =
+                GesturePipeline(
+                    DetectionConfig(tapCount = TapCount.TWO),
+                    setOf(GateId.FLAT),
+                    GateKeeper(setOf(gate), deviceState),
+                )
+
+            pipeline.events(onTable.samples(gravity = Gravity.FLAT).asFlow()).toList()
+
+            assertTrue(
+                gate.contexts
+                    .single()
+                    .posture.isLyingFlat,
+            )
         }
 
     @Test
