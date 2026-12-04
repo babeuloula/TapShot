@@ -32,15 +32,23 @@ class GesturePipeline(
         flow {
             val detector = TapCandidateDetector(config)
             val recognizer = TapSequenceRecognizer(config)
+            val posture = PostureTracker(config)
             samples.collect { sample ->
-                detector.onSample(sample)?.let { tap -> recognizer.onTap(tap).forEach { emit(applyGates(it)) } }
+                posture.onSample(sample)
+                detector.onSample(sample)?.let { tap ->
+                    recognizer.onTap(tap).forEach { emit(applyGates(it, posture)) }
+                }
                 recognizer.onTime(sample.timestampNanos)?.let { emit(it) }
             }
         }
 
-    private fun applyGates(event: GestureEvent): GestureEvent {
+    private fun applyGates(
+        event: GestureEvent,
+        posture: PostureTracker,
+    ): GestureEvent {
         if (event !is GestureEvent.GestureDetected) return event
-        return gateKeeper.blockingGate(enabledGates)?.let { GestureEvent.GestureBlocked(event.timestampNanos, it) }
-            ?: event
+        return gateKeeper
+            .blockingGate(enabledGates, posture.posture(event.timestampNanos))
+            ?.let { GestureEvent.GestureBlocked(event.timestampNanos, it) } ?: event
     }
 }

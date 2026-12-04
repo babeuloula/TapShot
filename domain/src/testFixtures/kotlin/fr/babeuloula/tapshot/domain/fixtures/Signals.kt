@@ -1,5 +1,7 @@
 package fr.babeuloula.tapshot.domain.fixtures
 
+import fr.babeuloula.tapshot.domain.model.SensorSample
+import fr.babeuloula.tapshot.domain.model.SensorType
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.exp
@@ -176,4 +178,17 @@ fun handRotation(
         end = start + duration,
         acceleration = { Vector3.ZERO },
         rotation = { Vector3(rate, 0f, 0f) },
+    )
+
+/** Échantillon du capteur de proximité, déjà ramené à proche / loin par `:data` (ADR 0007). */
+fun aProximitySample(
+    timestampNanos: Long,
+    near: Boolean,
+): SensorSample =
+    SensorSample(
+        type = SensorType.PROXIMITY,
+        timestampNanos = timestampNanos,
+        x = if (near) SensorSample.PROXIMITY_NEAR else SensorSample.PROXIMITY_FAR,
+        y = 0f,
+        z = 0f,
     )

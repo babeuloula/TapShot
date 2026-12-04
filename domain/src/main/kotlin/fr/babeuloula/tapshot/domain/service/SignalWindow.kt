@@ -46,6 +46,15 @@ internal class SignalWindow(
         return kotlin.math.sqrt(inRange.sumOf { it.toDouble() * it } / inRange.size).toFloat()
     }
 
+    /** Médiane des valeurs de `[fromNanos, toNanos]`, ou `null` s'il n'y en a aucune. */
+    fun medianIn(
+        fromNanos: Long,
+        toNanos: Long,
+    ): Float? {
+        val sorted = valuesIn(fromNanos, toNanos).sorted()
+        return if (sorted.isEmpty()) null else sorted[sorted.size / 2]
+    }
+
     /** Oublie toutes les valeurs. */
     fun clear() {
         first = 0
