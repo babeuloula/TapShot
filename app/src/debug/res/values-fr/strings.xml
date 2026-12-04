@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trace_launcher">TapShot traces</string>
+    <string name="trace_title">Enregistreur de traces capteurs</string>
+    <string name="trace_scenario">Scénario</string>
+    <string name="trace_scenario_two_taps">Doubles taps au dos</string>
+    <string name="trace_scenario_three_taps">Triples taps au dos</string>
+    <string name="trace_scenario_typing">Frappe au clavier</string>
+    <string name="trace_scenario_walking">Marche, téléphone en main</string>
+    <string name="trace_scenario_on_table">Téléphone posé sur une table</string>
+    <string name="trace_scenario_tapping_table">Tapotements sur la table</string>
+    <string name="trace_scenario_pocket">Mise en poche et sortie</string>
+    <string name="trace_scenario_pick_up">Prise en main</string>
+    <string name="trace_expected">Gestes attendus : %1$d</string>
+    <string name="trace_start">Démarrer l\'enregistrement</string>
+    <string name="trace_stop">Arrêter et enregistrer</string>
+    <string name="trace_samples">Enregistrement… %1$d échantillons</string>
+    <string name="trace_saved">%1$s enregistré (%2$d échantillons)</string>
+    <string name="trace_share">Partager la trace</string>
+</resources>

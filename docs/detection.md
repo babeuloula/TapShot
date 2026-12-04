@@ -68,7 +68,16 @@ La médiane plutôt que le maximum : les taps sur une table sont brefs et ne la 
 
 Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008).
 
-## 7. Valeurs de départ et ajustements
+## 7. Enregistrer une trace
+
+1. Installer la version **debug** (`./gradlew installDebug`) : elle ajoute une icône « TapShot traces ».
+2. Choisir le scénario (doubles ou triples taps, frappe, marche, table, tapotements sur la table, poche, prise en main) et le nombre de gestes que la trace va contenir (0 pour les scénarios qui ne doivent jamais déclencher).
+3. « Démarrer l'enregistrement », faire le scénario (l'écran reste allumé), puis « Arrêter et enregistrer ».
+4. « Partager la trace » : le CSV (`files/traces/<scénario>-<date>.csv`) part par la feuille de partage d'Android.
+
+Format : en-tête `# scenario=…`, `# tap_count=…`, `# expected_gestures=…`, `# device=…`, puis `type,timestamp_ns,x,y,z` et un échantillon par ligne (ADR 0015). Les traces étiquetées s'ajoutent ensuite dans `domain/src/test/resources/traces/` pour les tests de rejeu.
+
+## 8. Valeurs de départ et ajustements
 
 Toutes les valeurs vivent dans `DetectionConfig` (`domain/model`). Ce sont des valeurs de départ : elles seront ajustées sur des traces réelles (epic 4).
 

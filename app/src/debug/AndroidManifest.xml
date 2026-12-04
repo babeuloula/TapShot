@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Outils développeur, debug seulement (SPEC §10) : l'enregistreur de traces, avec sa propre icône,
+    et le FileProvider qui les partage depuis le stockage privé de l'application. Rien de tout cela
+    n'existe dans la release.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <activity
+            android:name=".debug.trace.TraceRecorderActivity"
+            android:exported="true"
+            android:label="@string/trace_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.traces"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/trace_paths" />
+        </provider>
+    </application>
+</manifest>

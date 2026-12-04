@@ -72,6 +72,9 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Compose BOM | 2026.12.00 | Aligne les versions de Compose (UI, Material 3, tests) |
 | Compose Material 3 | (BOM) | Composants et thème Material 3 (SPEC §8) |
 | Compose UI Test | (BOM) | Tests d'interface Compose sous Robolectric |
+| Lifecycle (ViewModel Compose, Runtime Compose) | 2.11.1 | ViewModels et collecte des états liée au cycle de vie |
+| Hilt Lifecycle ViewModel Compose | 1.4.0 | ViewModels `@HiltViewModel` dans Compose |
+| Compose UI Test Manifest | (BOM) | Activité hôte des tests d'un écran seul, debug seulement |
 | Robolectric | 4.18.1 | Framework Android simulé sur la JVM pour les tests (ADR 0004) |
 | kotlinx-coroutines | 1.11.0 | `Flow` des ports et des use cases, `runTest` dans les tests |
 | Turbine | 1.2.1 | Tests des `Flow` (SPEC §11) |
@@ -171,3 +174,7 @@ Des signaux fonctions du temps qui s'additionnent (`stillNoise(2.seconds) + aTap
 `AndroidDeviceStateProvider` lit l'appel en cours dans `AudioManager.mode` (sonnerie, appel, VoIP…) et l'écran de verrouillage dans `KeyguardManager`, sans permission. `AndroidScreenStateMonitor` émet `PowerManager.isInteractive` puis suit `SCREEN_ON` / `SCREEN_OFF` par un récepteur dynamique, non exporté, enregistré le temps de la collecte.
 
 Câblage Hilt : `data/di/DeviceModule`, `data/di/SettingsModule` (DataStore unique), `data/di/SensorModule` lie `SensorStream` à `AndroidSensorStream` et fournit le `SensorManager`.
+
+## 9. Outils développeur (debug seulement)
+
+`app/src/debug` contient l'enregistreur de traces (SPEC §10, ADR 0015) : `TraceRecorderActivity`, avec sa propre icône « TapShot traces », enregistre les capteurs pendant un scénario et range un CSV étiqueté dans `files/traces`, partagé par un `FileProvider` propre au debug. Le format des traces vient des fixtures de test du domaine (`debugImplementation(testFixtures(project(":domain")))`). Rien de tout cela n'est dans la release : les tests de `src/testRelease` le vérifient pour les classes de l'app.
