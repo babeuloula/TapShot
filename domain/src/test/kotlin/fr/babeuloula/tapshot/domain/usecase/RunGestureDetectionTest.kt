@@ -105,6 +105,22 @@ class RunGestureDetectionTest {
         }
 
     @Test
+    fun `turning the vibration off while running takes effect at the next gesture`() =
+        runTest {
+            detection().test {
+                sensors.send(aGesture(count = 2).samples())
+                awaitGesture()
+
+                settings.update { it.copy(hapticEnabled = false) }
+                sensors.send(aGesture(count = 2).samples(originNanos = 10_000_000_000L))
+                awaitGesture()
+
+                assertEquals(listOf(FeedbackLog.VIBRATION, FeedbackLog.ACTION, FeedbackLog.ACTION), log.calls)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `without vibration the action alone is taken`() =
         runTest {
             settings.update { it.copy(hapticEnabled = false) }

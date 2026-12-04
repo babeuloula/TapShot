@@ -2,6 +2,7 @@ package fr.babeuloula.tapshot.ui.home
 
 import fr.babeuloula.tapshot.domain.usecase.SetEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetGateEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetHapticEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
 import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import javax.inject.Inject
@@ -14,6 +15,7 @@ import javax.inject.Inject
  * @property setTapCount nombre de taps.
  * @property setSensitivity cran de sensibilité.
  * @property setGateEnabled garde-fous.
+ * @property setHapticEnabled vibration du geste reconnu.
  */
 class SettingsUseCases
     @Inject
@@ -22,4 +24,5 @@ class SettingsUseCases
         val setTapCount: SetTapCount,
         val setSensitivity: SetSensitivity,
         val setGateEnabled: SetGateEnabled,
+        val setHapticEnabled: SetHapticEnabled,
     )

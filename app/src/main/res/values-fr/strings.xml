@@ -14,6 +14,7 @@
     <string name="home_sensitivity_low">Moins sensible</string>
     <string name="home_sensitivity_high">Plus sensible</string>
     <string name="home_sensitivity_step">Niveau %1$d sur %2$d</string>
+    <string name="home_haptic">Vibrer quand le geste est reconnu</string>
     <string name="home_gates">Ignorer le geste</string>
     <string name="setting_gate_in_call">Pendant un appel ou une sonnerie</string>
     <string name="setting_gate_pocket">Quand le téléphone est dans une poche</string>
