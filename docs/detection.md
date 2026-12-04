@@ -35,11 +35,23 @@ Pourquoi ces critères :
 
 Le détecteur mesure aussi l'**énergie avant le choc** : moyenne quadratique de la norme 3 axes du signal filtré sur les 300 ms qui précèdent, pour exiger le calme avant le premier tap d'une séquence.
 
-## 4. Sensibilité
+## 4. Séquence de N taps (`TapSequenceRecognizer`)
+
+| Règle | Valeur de départ |
+|---|---|
+| Intervalle entre deux taps (de pic à pic) dans `[minGap, maxGap]` | 100 ms, 450 ms (calibré, borné à [250, 700] ms) |
+| Intervalle < `minGap` : tap ignoré ; > `maxGap` : la séquence repart avec ce tap | |
+| Calme avant le premier tap : énergie des 300 ms précédentes ≤ bruit de fond × 3 | bruit de fond 0,2 m/s² sans calibration |
+| Au N-ième tap : geste reconnu aussitôt, puis cooldown sans aucun événement | 1,5 s |
+| Séquence sans suite pendant `maxGap` : abandonnée, progression remise à zéro | |
+
+En mode 2 taps, un triple tap ne déclenche qu'une fois : le 3e tap tombe dans le cooldown (ADR 0010).
+
+## 5. Sensibilité
 
 Le curseur à 5 crans multiplie le seuil : × 1,4 / 1,2 / 1 / 0,85 / 0,7 du cran 0 (moins sensible) au cran 4 (plus sensible), défaut cran 2 (ADR 0008).
 
-## 5. Valeurs de départ et ajustements
+## 6. Valeurs de départ et ajustements
 
 Toutes les valeurs vivent dans `DetectionConfig` (`domain/model`). Ce sont des valeurs de départ : elles seront ajustées sur des traces réelles (epic 4).
 
