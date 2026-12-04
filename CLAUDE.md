@@ -40,10 +40,10 @@ python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés 
 ```
 
 ## Structure
-- `:app` : UI, navigation, assemblage DI (modules Hilt dans le package `di`), service d'accessibilité, tuile, point d'entrée Android (`fr.babeuloula.tapshot`). `TapShotApplication` (`@HiltAndroidApp`) et `MainActivity`, seule activité.
+- `:app` : UI, navigation, assemblage DI (modules Hilt dans le package `di`), service d'accessibilité, tuile, point d'entrée Android (`fr.babeuloula.tapshot`). `TapShotApplication` (`@HiltAndroidApp`) et `MainActivity`, seule activité : `enableEdgeToEdge()` puis `setContent { TapShotTheme { TapShotApp() } }` ; retour prédictif déclaré dans le manifeste (`enableOnBackInvokedCallback`). Le thème Material 3 vit dans `ui/theme` (`TapShotTheme`) : couleurs dynamiques à partir d'Android 12, palette de repli (`LightColorScheme`, `DarkColorScheme`, provisoire jusqu'au design) avant et quand elles sont désactivées, clair ou sombre selon le système ; typographie et formes Material 3 par défaut. Les écrans lisent couleurs, typo et formes via `MaterialTheme`, jamais en dur. Thème de la fenêtre : `Theme.TapShot` (`res/values/themes.xml`, DayNight sans barre d'action).
 - `:data` : implémentations Android des ports du domaine : capteurs, DataStore, état de l'appareil et de l'écran (`fr.babeuloula.tapshot.data`).
 - `:domain` : Kotlin JVM pur (`fr.babeuloula.tapshot.domain`) : modèles, détection, séquence, calibration, garde-fous, ports, use cases.
-- `build-logic/` (build inclus) : plugins de convention `tapshot.android.application`, `tapshot.android.library`, `tapshot.jvm.library`, `tapshot.android.hilt` (KSP + Hilt, à appliquer après une convention Android) et `tapshot.quality` (ktlint + detekt + tâche `quality`), appliqué d'office par les trois conventions de module (ADR 0001). Les valeurs partagées (SDK, JVM) sont dans `ProjectConfig`. KSP s'applique par `applyKsp()` : ses tâches passent une à une et hors du cache de build (ADR 0002). Un module applique sa convention et ne déclare que ce qui lui est propre (namespace, dépendances).
+- `build-logic/` (build inclus) : plugins de convention `tapshot.android.application`, `tapshot.android.library`, `tapshot.jvm.library`, `tapshot.android.hilt` (KSP + Hilt), `tapshot.android.compose` (compilateur Compose + BOM, outillage des aperçus en debug seulement) et `tapshot.android.robolectric` (Robolectric hors ligne, jars des API 34 et 29, ADR 0004), ces trois derniers à appliquer après une convention Android, et `tapshot.quality` (ktlint + detekt + tâche `quality`), appliqué d'office par les trois conventions de module (ADR 0001). Les valeurs partagées (SDK, JVM) sont dans `ProjectConfig` : `compileSdk` 37.2 (`COMPILE_SDK_MINOR`, exigé par la BOM Compose), `targetSdk` 37, `minSdk` 29. KSP s'applique par `applyKsp()` : ses tâches passent une à une et hors du cache de build (ADR 0002). Un module applique sa convention et ne déclare que ce qui lui est propre (namespace, dépendances).
 - Qualité : style ktlint `ktlint_official` (`.editorconfig`), règles detekt ajustées et justifiées dans `config/detekt/detekt.yml` (dont la KDoc obligatoire sur l'API publique, `UndocumentedPublic*`), Android Lint avec `MissingTranslation` en erreur.
 - Versions : `gradle/libs.versions.toml`, sans aucune version en dur ailleurs. Kotlin reste en 2.4.x tant que Hilt ne lit pas les métadonnées 2.5 (ADR 0001).
 - CI : `.github/workflows/ci.yml` (ADR 0003), un seul job « Quality, unit tests and debug build » : tests des scripts Python, puis `./gradlew test quality assembleDebug assembleRelease --continue` ; cache Gradle écrit par `main` seulement ; résumé JUnit et artefact `reports` (journal, rapports de tests, ktlint, detekt, Lint) gardé 7 jours. Les dépréciations ne bloquent pas : `scripts/deprecation_report.py` (compilation Kotlin hors cache par `.github/ci/kotlin-warnings.init.gradle.kts`) les relève en avertissements et en un commentaire de PR mis à jour à chaque push. Ce job est un check obligatoire du ruleset « main: CI required » de `main` (pas de suppression ni de force push, contournement admin possible) : le renommer impose de mettre à jour le ruleset.
@@ -52,6 +52,9 @@ python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés 
 ## Tests
 - `:domain` : JUnit Jupiter (JUnit 6).
 - Modules Android (`:app`, `:data`) : JUnit 4.
+- Tests qui ont besoin d'Android : Robolectric (convention `tapshot.android.robolectric`, `robolectric.properties` à `sdk=34` dans chaque module, ADR 0004). Android 10 : `@Config(sdk = [Build.VERSION_CODES.Q])`, ou la version passée en paramètre (`TapShotTheme(sdkInt = …)`).
+- Tests Compose : `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()` (les API v1 sont dépréciées). Pour lire des valeurs de thème, composer dans `Robolectric.buildActivity(ComponentActivity::class.java)` (exemple : `TapShotThemeTest`).
+- Aperçus : chaque composable d'écran a un aperçu privé `@PreviewLightDark` sur `TapShotTheme(dynamicColor = false)`.
 - Les noms des tests sont en anglais et décrivent le comportement, par exemple `` `ignores a tap that comes before the minimum gap` ``.
 
 ## Processus de travail
@@ -68,4 +71,4 @@ python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés 
 8. Ne rien faire qui dépasse le périmètre du ticket et de l'epic en cours.
 
 ## État d'avancement
-- Epic 1 « Squelette & outillage » : TS-1 mergé (PR #1), TS-2 en cours.
+- Epic 1 « Squelette & outillage » : TS-1 mergé (PR #1), TS-2 mergé (PR #2), TS-3 en cours.

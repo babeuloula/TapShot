@@ -5,7 +5,7 @@
 ## 1. Principes
 
 - **Chaque ticket est livré avec ses tests.** Rien n'est terminé sans tests verts, en local comme en CI.
-- **Sur la JVM d'abord** : les tests unitaires tournent sans émulateur.
+- **Sur la JVM d'abord** : les tests unitaires tournent sans émulateur, y compris ceux qui ont besoin d'Android (Robolectric, ADR 0004).
 - **Noms en anglais, qui décrivent le comportement** : `` `ignores a tap that comes before the minimum gap` ``. Commentaires et KDoc en français ; detekt exige une KDoc sur toute l'API publique du code de production (`UndocumentedPublic*`).
 - **Un test qui ne peut pas échouer ne sert à rien.** Quand un test s'appuie sur un outil maison, cet outil est lui-même testé sur des cas qui contiennent volontairement des erreurs.
 - Le temps (`Clock`) et la concurrence sont injectés, jamais appelés en statique, pour rester testables.
@@ -30,7 +30,8 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 | Module | Outils |
 |---|---|
 | `:domain` | JUnit Jupiter (JUnit 6) |
-| `:data`, `:app` | JUnit 4 |
+| `:data` | JUnit 4 |
+| `:app` | JUnit 4, Robolectric (API 34 par défaut, API 29 par `@Config(sdk = [Build.VERSION_CODES.Q])`), Compose UI Test (`createAndroidComposeRule` v2) |
 | `scripts/` | `unittest` de Python (bibliothèque standard), fichiers `test_*.py` |
 | `build-logic` | JUnit Jupiter + `ProjectBuilder` de Gradle (un projet de test par convention, catalogue `libs` simulé par `FakeVersionCatalogs`) |
 
@@ -38,4 +39,12 @@ Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et 
 
 - **Conventions Gradle** (`build-logic`) : SDK et JVM appliqués, KSP sans kapt et une tâche à la fois, ktlint et detekt bloquants et appliqués d'office, Lint bloquant avec `MissingTranslation` en erreur.
 - **Scripts de la CI** : `deprecation_report.py` relève les dépréciations Kotlin (deux formats du compilateur) et Gradle, sans doublon, en chemins relatifs au dépôt.
-- **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `MainActivity` est une `ComponentActivity` et `TapShotApplication` la racine Hilt.
+- **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `TapShotApplication` est la racine Hilt.
+- **Thème** (`TapShotThemeTest`) : palette de repli claire et sombre, couleurs dynamiques à partir d'Android 12 seulement (repli sur Android 10 et 11, rendu réel sous l'API 29), mode du système suivi (qualificateurs `night` / `notnight`), typographie et formes fournies.
+- **Activité** (`MainActivityTest`) : rendu de l'écran d'accueil, barres système transparentes (edge-to-edge), retour prédictif déclaré.
+
+## 5. Robolectric
+
+- Convention `tapshot.android.robolectric` : jars Android résolus par Gradle et copiés dans `build/robolectric-jars`, tests lancés hors ligne (`robolectric.offline=true`). Monter Robolectric impose de vérifier le suffixe `-iN` de `robolectric-androidAll` et `robolectric-androidAll-q` dans le catalogue.
+- `src/test/resources/robolectric.properties` : `sdk=34` (Robolectric exige Java 21 au-delà).
+- Valeurs de thème : composer dans `Robolectric.buildActivity(ComponentActivity::class.java)` puis `ShadowLooper.idleMainLooper()`. Écran complet : `createAndroidComposeRule<MainActivity>()` (API v2).
