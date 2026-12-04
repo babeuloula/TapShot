@@ -78,7 +78,7 @@ Un pic est un **tap candidat** si toutes ces conditions sont vraies (valeurs de 
 - **Amplitude** sur l'axe Z filtré ≥ `threshold` (calibré, §3.4).
 - **Netteté** : montée en ≤ 20 ms et retour sous `threshold / 2` en ≤ 40 ms (un tap est un choc bref ; marcher ou poser le téléphone donne des pics larges).
 - **Dominance de l'axe Z** : pic Z ≥ 2 × max(pic X, pic Y) sur la même fenêtre.
-- **Sens** : le premier pic est dans le sens d'un choc venant **du dos** (vers l'écran). Les taps sur l'écran (frappe au clavier) donnent le sens opposé : c'est le principal filtre contre les faux positifs. Sens « dos » confirmé par Jérémy (§16) ; le signe exact sur l'axe Z reste à vérifier avec des traces réelles (ADR).
+- **Sens** : le premier pic est dans le sens d'un choc venant **du dos** (vers l'écran). Les taps sur l'écran (frappe au clavier) donnent le sens opposé : c'est le principal filtre contre les faux positifs. Sens « dos » confirmé par Jérémy (§16), figé à Z positif (premier pic vers l'utilisateur, ADR 0017).
 - **Gyroscope calme** : norme du gyroscope sous un seuil autour du pic (sinon c'est une manipulation, pas un tap).
 - **Période réfractaire** de 80 ms après un candidat (ignorer les rebonds d'un même choc).
 
@@ -342,5 +342,5 @@ Jalons dans cet ordre, chacun livré avec ses tests (ils correspondent aux **Epi
 3. Geste sur l'écran de verrouillage (écran allumé) : **réglage, désactivé par défaut**.
 4. « En téléphone » (appel ou sonnerie) : **réglage « Geste actif pendant un appel », désactivé par défaut** (le garde-fou d'appel est donc actif par défaut).
 5. `applicationId` : **`fr.babeuloula.tapshot`**.
-6. Sens du choc : **dos** du téléphone (signe sur l'axe Z à confirmer sur traces réelles).
+6. Sens du choc : **dos** du téléphone, premier pic sur Z positif (ADR 0017).
 7. Icône de l'app et de la tuile : **au moment du design**, après l'alpha.
