@@ -35,7 +35,7 @@ Règles :
 | Module | Type | Package | Rôle |
 |---|---|---|---|
 | `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface) |
-| `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports : `sensor` (`AndroidSensorStream`), modules Hilt dans `di` |
+| `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports : `sensor` (`AndroidSensorStream`), `settings` (`DataStoreSettingsRepository`), modules Hilt dans `di` |
 | `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Modèles (`model`), détection et règles métier ; signaux synthétiques de test (`testFixtures`) |
 | `:architecture-tests` | Kotlin JVM (tests seulement) | `fr.babeuloula.tapshot.architecture` | Règles Konsist sur les imports de tous les modules |
 
@@ -66,6 +66,7 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Kotlin | 2.4.21 | Langage ; 2.5 attend une version de Hilt qui lit ses métadonnées (ADR 0001) |
 | KSP | 2.3.15 | Processeur d'annotations de Hilt, plus rapide que kapt |
 | Hilt | 2.61 | Injection de dépendances (SPEC §5.6) |
+| DataStore Preferences | 1.3.0 | Réglages et calibration (SPEC §6, ADR 0013) |
 | AndroidX Test (core, runner, ext-junit) | 1.7.0 / 1.7.0 / 1.3.0 | Contexte de test sous Robolectric, tests instrumentés |
 | AndroidX Activity Compose | 1.13.0 | `setContent` et `enableEdgeToEdge` de l'activité unique |
 | Compose BOM | 2026.12.00 | Aligne les versions de Compose (UI, Material 3, tests) |
@@ -138,7 +139,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 | `SensorStream` | Échantillons des capteurs, écoutés pendant la collecte seulement ; capteurs présents | `AndroidSensorStream` (`:data`) |
 | `DeviceStateProvider` | Appel en cours, écran verrouillé | `:data`, epic 3 |
 | `ScreenStateMonitor` | Écran allumé ou éteint | `:data`, epic 3 |
-| `SettingsRepository` | Réglages enregistrés | `:data`, epic 3 |
+| `SettingsRepository` | Réglages enregistrés, lus et modifiés | `DataStoreSettingsRepository` (`:data`) |
 | `GestureAction` | Action du geste (capture d'écran) | `:app`, epic 5 |
 | `HapticFeedback` | Vibration du geste reconnu | `:app`, epic 5 |
 
@@ -146,6 +147,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 
 | Use case | Rôle |
 |---|---|
+| `ObserveSettings`, `SetEnabled`, `SetTapCount`, `SetSensitivity`, `SetHapticEnabled`, `SetGateEnabled`, `SaveCalibration` | Lecture et modification des réglages (SPEC §6) |
 | `RunGestureDetection` | Écoute les capteurs tant que le geste est activé et l'écran allumé, relance la détection à chaque changement de réglage, répond au geste ; renvoie tous les événements (ADR 0011) |
 
 ### Signaux synthétiques (`domain/src/testFixtures`)
@@ -158,4 +160,8 @@ Des signaux fonctions du temps qui s'additionnent (`stillNoise(2.seconds) + aTap
 
 `AndroidSensorStream` implémente `SensorStream` sur `SensorManager` : un `callbackFlow` qui enregistre l'accéléromètre, le gyroscope et la proximité présents (période de 5 000 µs, soit 200 Hz, sans traitement par lots) sur un `HandlerThread` dédié, et les désenregistre dans `awaitClose`. Tampon de 512 échantillons, les plus anciens perdus si la détection prend du retard. `sensorSampleOf` traduit chaque événement en `SensorSample` (proximité : proche si la distance est sous la portée maximale).
 
-Câblage Hilt : `data/di/SensorModule` lie `SensorStream` à `AndroidSensorStream` et fournit le `SensorManager`.
+### Réglages (`data/settings`, ADR 0013)
+
+`DataStoreSettingsRepository` implémente `SettingsRepository` sur un DataStore Preferences (`settings.preferences_pb`), avec les clés et défauts de la SPEC §6. La calibration est rangée en cinq clés `calibration_*` écrites ensemble ; elle n'existe que si elles sont toutes là et cohérentes. Une valeur illisible retombe sur le défaut.
+
+Câblage Hilt : `data/di/SettingsModule` (DataStore unique), `data/di/SensorModule` lie `SensorStream` à `AndroidSensorStream` et fournit le `SensorManager`.
