@@ -78,6 +78,9 @@ Trois « relecteurs automatiques », qui font échouer le build au moindre probl
 
 Une seule commande lance les trois : `./gradlew quality`.
 
+### DataStore
+La bibliothèque d'Android qui enregistre de petites données (ici les réglages et la calibration) dans un fichier privé de l'application, et prévient l'interface à chaque changement. Les réglages survivent donc à un redémarrage du téléphone.
+
 ### Tests unitaires
 Du code qui vérifie automatiquement que le code fonctionne. Ils se trouvent dans `src/test/` et se lancent avec `./gradlew test`, sans téléphone ni émulateur.
 
@@ -120,6 +123,7 @@ TapShot/
 ├── config/detekt/detekt.yml   Réglages de detekt (analyse statique)
 ├── data/                      Module « données » : capteurs, réglages enregistrés, état du téléphone
 │   ├── src/main/kotlin/…/sensor/     AndroidSensorStream : écoute l'accéléromètre, le gyroscope et la proximité du téléphone
+│   ├── src/main/kotlin/…/settings/   DataStoreSettingsRepository : enregistre les réglages et la calibration (DataStore)
 │   ├── src/main/kotlin/…/di/         Modules Hilt : disent quelle classe de data fournir pour chaque interface du domaine
 │   ├── src/test/                     Tests unitaires (Robolectric pour le SensorManager)
 │   └── src/androidTest/              Tests instrumentés : ils tournent sur un émulateur ou un téléphone (vrais capteurs)
