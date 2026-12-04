@@ -104,6 +104,19 @@ class GesturePipelineTest {
         }
 
     @Test
+    fun `disabled gates block nothing, even when their situation is met`() =
+        runTest {
+            val gates = GateId.entries.map { FakeGestureGate(it, blocking = true) }.toSet()
+            val pipeline =
+                GesturePipeline(DetectionConfig(tapCount = TapCount.TWO), emptySet(), GateKeeper(gates, deviceState))
+
+            val events = pipeline.events(aGesture(count = 2).samples().asFlow()).toList()
+
+            assertEquals(1, events.filterIsInstance<GestureDetected>().size)
+            assertTrue(gates.all { it.contexts.isEmpty() })
+        }
+
+    @Test
     fun `gates are evaluated only when the gesture is recognized`() =
         runTest {
             val gate = FakeGestureGate(GateId.IN_CALL)

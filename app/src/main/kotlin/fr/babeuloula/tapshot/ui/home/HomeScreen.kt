@@ -75,6 +75,7 @@ fun HomeScreen(
                 EnabledSwitch(state.enabled) { onEvent(HomeEvent.ChangeEnabled(it)) }
                 TapCountChoice(state.tapCount) { onEvent(HomeEvent.SelectTapCount(it)) }
                 SensitivitySlider(state.sensitivity) { onEvent(HomeEvent.SelectSensitivity(it)) }
+                HapticSwitch(state.hapticEnabled) { onEvent(HomeEvent.ChangeHaptic(it)) }
                 GatesSection(state.enabledGates, state.unavailableGates) { gate, enabled ->
                     onEvent(HomeEvent.ChangeGate(gate, enabled))
                 }

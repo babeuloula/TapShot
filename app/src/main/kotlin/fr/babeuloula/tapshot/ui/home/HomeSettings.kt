@@ -39,6 +39,15 @@ internal fun EnabledSwitch(
     SettingSwitch(stringResource(R.string.home_enabled), enabled, onChange, MaterialTheme.typography.titleMedium)
 }
 
+/** Vibration quand le geste est reconnu, juste avant la capture (SPEC §3.6). */
+@Composable
+internal fun HapticSwitch(
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    SettingSwitch(stringResource(R.string.home_haptic), enabled, onChange)
+}
+
 /**
  * Garde-fous (SPEC §3.5) : chaque situation où le geste est ignoré, activable ou non, appliquée
  * aussitôt par le service. Un garde-fou indisponible faute de capteur est grisé, éteint, et le dit.
@@ -62,8 +71,11 @@ internal fun GatesSection(
     }
 }
 
-/** Garde-fous réglables depuis l'écran principal, dans l'ordre affiché. */
-private val SETTING_GATES = listOf(GateId.IN_CALL, GateId.POCKET, GateId.FLAT)
+/**
+ * Garde-fous réglables depuis l'écran principal, dans l'ordre affiché : tous. L'écran verrouillé est
+ * actif par défaut, le geste sur l'écran de verrouillage étant à autoriser (SPEC §16).
+ */
+private val SETTING_GATES = listOf(GateId.IN_CALL, GateId.POCKET, GateId.FLAT, GateId.LOCK_SCREEN)
 
 /** Libellé de chaque garde-fou dans les réglages, sous « Ignorer le geste ». */
 private val GateId.settingLabel: Int

@@ -20,8 +20,8 @@ import javax.inject.Inject
 
 /**
  * Écran principal (SPEC §4.2) : dit tout de suite si le geste peut fonctionner, et règle l'essentiel :
- * interrupteur général (le même état que la tuile), nombre de taps, sensibilité, garde-fous, calibration
- * et zone de test.
+ * interrupteur général (le même état que la tuile), nombre de taps, sensibilité, vibration, garde-fous,
+ * calibration et zone de test.
  */
 @HiltViewModel
 class HomeViewModel
@@ -45,6 +45,7 @@ class HomeViewModel
                     sensitivity = current.sensitivity,
                     enabledGates = current.enabledGates,
                     unavailableGates = unavailable,
+                    hapticEnabled = current.hapticEnabled,
                     calibrated = current.calibration != null,
                     calibrationOutdated = current.calibrationOutdated,
                 )
@@ -58,6 +59,7 @@ class HomeViewModel
                 is HomeEvent.SelectTapCount -> viewModelScope.launch { settings.setTapCount(event.tapCount) }
                 is HomeEvent.SelectSensitivity -> viewModelScope.launch { settings.setSensitivity(event.sensitivity) }
                 is HomeEvent.ChangeGate -> viewModelScope.launch { settings.setGateEnabled(event.gate, event.enabled) }
+                is HomeEvent.ChangeHaptic -> viewModelScope.launch { settings.setHapticEnabled(event.enabled) }
             }
         }
 
@@ -76,6 +78,7 @@ class HomeViewModel
  * @property sensitivity cran de sensibilité.
  * @property enabledGates garde-fous activés.
  * @property unavailableGates garde-fous indisponibles sur cet appareil, faute de capteur.
+ * @property hapticEnabled vibration quand le geste est reconnu.
  * @property calibrated vrai quand une calibration est enregistrée.
  * @property calibrationOutdated vrai quand elle a été faite pour l'autre nombre de taps.
  */
@@ -86,6 +89,7 @@ data class HomeUiState(
     val sensitivity: Sensitivity = Sensitivity.DEFAULT,
     val enabledGates: Set<GateId> = GateId.entries.toSet(),
     val unavailableGates: Set<GateId> = emptySet(),
+    val hapticEnabled: Boolean = true,
     val calibrated: Boolean = false,
     val calibrationOutdated: Boolean = false,
 ) {
@@ -155,6 +159,15 @@ sealed interface HomeEvent {
      */
     data class ChangeGate(
         val gate: GateId,
+        val enabled: Boolean,
+    ) : HomeEvent
+
+    /**
+     * Active ou coupe la vibration du geste reconnu, appliquée aussitôt par le service (SPEC §3.6).
+     *
+     * @property enabled vrai pour vibrer.
+     */
+    data class ChangeHaptic(
         val enabled: Boolean,
     ) : HomeEvent
 }

@@ -157,12 +157,13 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `ignores the gesture in a pocket or lying flat, unless turned off`() {
+    fun `ignores the gesture in a pocket, lying flat or on the lock screen, unless turned off`() {
         show(HomeUiState(ServiceState.RUNNING))
 
         mapOf(
             "When the phone is in a pocket" to GateId.POCKET,
             "When the phone lies flat" to GateId.FLAT,
+            "When the screen is locked" to GateId.LOCK_SCREEN,
         ).forEach { (label, gate) ->
             compose
                 .onNode(isToggleable() and hasText(label))
@@ -171,6 +172,19 @@ class HomeScreenTest {
                 .performClick()
             assertEquals(HomeEvent.ChangeGate(gate, enabled = false), events.last())
         }
+    }
+
+    @Test
+    fun `the vibration can be turned off and on`() {
+        show(HomeUiState(ServiceState.RUNNING, hapticEnabled = true))
+
+        compose
+            .onNode(isToggleable() and hasText("Vibrate when the gesture is recognized"))
+            .performScrollTo()
+            .assertIsOn()
+            .performClick()
+
+        assertEquals(listOf<HomeEvent>(HomeEvent.ChangeHaptic(false)), events)
     }
 
     @Test

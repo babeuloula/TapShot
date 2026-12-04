@@ -16,6 +16,7 @@ import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
 import fr.babeuloula.tapshot.domain.usecase.SetEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetGateEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetHapticEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
 import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import fr.babeuloula.tapshot.domain.usecase.UnavailableGates
@@ -49,6 +50,7 @@ class HomeViewModelTest {
                 SetTapCount(settings),
                 SetSensitivity(settings),
                 SetGateEnabled(settings),
+                SetHapticEnabled(settings),
             ),
             UnavailableGates(allGates(), sensors),
         )
@@ -139,6 +141,20 @@ class HomeViewModelTest {
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
             assertEquals(setOf(GateId.POCKET), viewModel.uiState.value!!.unavailableGates)
+        }
+
+    @Test
+    fun `turns the vibration off and on`() =
+        runTest {
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+            assertTrue(viewModel.uiState.value!!.hapticEnabled)
+
+            viewModel.onEvent(HomeEvent.ChangeHaptic(false))
+            assertFalse(settings.settings.value.hapticEnabled)
+            assertFalse(viewModel.uiState.value!!.hapticEnabled)
+
+            viewModel.onEvent(HomeEvent.ChangeHaptic(true))
+            assertTrue(settings.settings.value.hapticEnabled)
         }
 
     @Test

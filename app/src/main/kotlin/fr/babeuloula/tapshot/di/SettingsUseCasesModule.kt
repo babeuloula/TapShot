@@ -11,6 +11,7 @@ import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.SaveCalibration
 import fr.babeuloula.tapshot.domain.usecase.SetEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetGateEnabled
+import fr.babeuloula.tapshot.domain.usecase.SetHapticEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
 import fr.babeuloula.tapshot.domain.usecase.SetTapCount
 import fr.babeuloula.tapshot.domain.usecase.UnavailableGates
@@ -33,6 +34,9 @@ object SettingsUseCasesModule {
 
     @Provides
     fun provideSetGateEnabled(repository: SettingsRepository) = SetGateEnabled(repository)
+
+    @Provides
+    fun provideSetHapticEnabled(repository: SettingsRepository) = SetHapticEnabled(repository)
 
     @Provides
     fun provideSaveCalibration(repository: SettingsRepository) = SaveCalibration(repository)
