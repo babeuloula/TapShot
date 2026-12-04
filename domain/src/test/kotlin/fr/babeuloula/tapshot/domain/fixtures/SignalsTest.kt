@@ -79,6 +79,18 @@ class SignalsTest {
         assertEquals(2.9.seconds, gesture.end)
     }
 
+    @Test
+    fun `a calibration session places its gestures one after the other`() {
+        val session =
+            aCalibrationSession(taps = 2, gestures = 3, gapOf = { 200.milliseconds * (it + 1) }, between = 1.seconds)
+
+        // Gestes à 1 s (écart 200 ms), 2,2 s (400 ms) puis 3,6 s (600 ms).
+        listOf(1005, 1205, 2205, 2605, 3605, 4205).forEach {
+            assertEquals(6f, session.accelerationAt(it.milliseconds).z, 0.5f)
+        }
+        assertEquals(5.2.seconds, session.end)
+    }
+
     private fun accelerometer(samples: List<SensorSample>) = samples.filter { it.type == SensorType.ACCELEROMETER }
 
     private fun standardDeviation(values: List<Float>): Double {
