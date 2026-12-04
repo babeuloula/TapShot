@@ -57,6 +57,16 @@ Une classe a souvent besoin d'autres objets pour travailler : une horloge, la so
 ### KSP
 Un outil qui lit les annotations du code (comme `@Inject`) pendant la compilation et génère du code Kotlin. Hilt s'en sert pour écrire automatiquement le code d'assemblage. Il remplace l'ancien outil, **kapt**, plus lent.
 
+### Jetpack Compose
+La bibliothèque de Google pour décrire l'interface en Kotlin plutôt qu'en XML. Un écran est une fonction annotée `@Composable` ; quand les données changent, Compose redessine seulement ce qui doit l'être. Une fonction annotée `@Preview` (ou `@PreviewLightDark`, qui montre les thèmes clair et sombre) s'affiche directement dans Android Studio, sans lancer l'application.
+
+### Material 3 et thème
+**Material 3** est le système de design de Google : composants (boutons, cartes, interrupteurs), couleurs, typographie et formes. Le **thème** (`TapShotTheme`, dans `ui/theme/`) rassemble ces choix à un seul endroit ; les écrans les lisent via `MaterialTheme` au lieu d'écrire des couleurs ou des tailles en dur.
+- **Couleurs dynamiques** : à partir d'Android 12, les couleurs de l'application sont tirées du fond d'écran du téléphone (Material You). Sur Android 10 et 11, une palette fixe les remplace.
+- **Clair / sombre** : le thème suit le réglage du téléphone.
+- **Edge-to-edge** : l'application se dessine sur tout l'écran, y compris sous la barre d'état et la barre de navigation. Les **insets** sont les marges qu'il faut laisser pour que le contenu ne passe pas sous ces barres ; le `Scaffold` de Material 3 les calcule pour nous.
+- **Retour prédictif** : sur Android 13 et plus, quand on commence le geste « retour », Android montre un aperçu de l'écran sur lequel on va revenir.
+
 ### Outils de qualité : ktlint, detekt, Android Lint
 Trois « relecteurs automatiques », qui font échouer le build au moindre problème :
 - **ktlint** vérifie la **mise en forme** (espaces, indentation, ordre des imports). Les règles sont dans `.editorconfig`. `./gradlew ktlintFormat` corrige tout seul la plupart des problèmes.
@@ -66,7 +76,9 @@ Trois « relecteurs automatiques », qui font échouer le build au moindre probl
 Une seule commande lance les trois : `./gradlew quality`.
 
 ### Tests unitaires
-Du code qui vérifie automatiquement que le code fonctionne. Ils se trouvent dans `src/test/` et se lancent avec `./gradlew test`, sans téléphone ni émulateur. Le détail est dans [`docs/testing.md`](testing.md).
+Du code qui vérifie automatiquement que le code fonctionne. Ils se trouvent dans `src/test/` et se lancent avec `./gradlew test`, sans téléphone ni émulateur.
+
+Dans `app`, certains tests ont besoin d'Android (par exemple pour démarrer `MainActivity`). **Robolectric** simule Android directement sur l'ordinateur, ce qui évite l'émulateur. Il est réglé sur Android 14 (API 34) dans `src/test/resources/robolectric.properties`, car les versions plus récentes demanderaient Java 21 ; un test peut aussi demander Android 10, la plus ancienne version visée. Le détail est dans [`docs/testing.md`](testing.md).
 
 ### CI (intégration continue)
 À chaque envoi de code sur GitHub, des serveurs de GitHub (**GitHub Actions**) construisent le projet et lancent les tests et les contrôles de qualité. Si quelque chose casse, la PR le signale en rouge, et GitHub refuse de la fusionner dans `main` tant que la CI n'est pas verte. Le résumé du run liste les tests passés et échoués ; les rapports détaillés se téléchargent dans l'artefact `reports`.
@@ -86,12 +98,12 @@ TapShot/
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml   Carte d'identité de l'application
-│       │   ├── kotlin/               Code Kotlin : TapShotApplication, MainActivity
-│       │   └── res/                  Ressources : textes (values/)
-│       └── test/                     Tests unitaires du module
+│       │   ├── kotlin/               Code Kotlin : TapShotApplication, MainActivity, ui/ (interface Compose : ui/theme/ pour le thème Material 3)
+│       │   └── res/                  Ressources : textes (values/), thème de la fenêtre (themes.xml)
+│       └── test/                     Tests unitaires du module (Robolectric pour ce qui touche à Android)
 ├── build-logic/               Plugins de convention : réglages Gradle communs à tous les modules
 │   └── convention/src/
-│       ├── main/kotlin/              Les plugins (Android, JVM, Hilt, qualité) et ProjectConfig (SDK, version de Java)
+│       ├── main/kotlin/              Les plugins (Android, JVM, Hilt, Compose, Robolectric, qualité) et ProjectConfig (SDK, version de Java)
 │       └── test/kotlin/              Tests qui vérifient que les plugins appliquent les bons réglages
 ├── config/detekt/detekt.yml   Réglages de detekt (analyse statique)
 ├── data/                      Module « données » : capteurs, réglages enregistrés, état du téléphone

@@ -14,6 +14,12 @@ object ProjectConfig {
     /** Dernière API stable (Android 17), maximum supporté par AGP 9.5. */
     const val COMPILE_SDK = 37
 
+    /**
+     * Version mineure de l'API de compilation : Android 17 QPR2 (37.2), dernière stable. Les
+     * bibliothèques Compose de la BOM 2026.12 exigent au moins la 37.1.
+     */
+    const val COMPILE_SDK_MINOR = 2
+
     /** Cible alignée sur la dernière API stable. */
     const val TARGET_SDK = 37
 

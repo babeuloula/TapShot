@@ -5,6 +5,12 @@ kotlin = "2.4.21"
 ksp = "2.3.15"
 hilt = "2.61"
 androidxActivity = "1.13.0"
+composeBom = "2026.12.00"
+robolectric = "4.18.1"
+# Jar Android (API 34) que Robolectric charge hors ligne ; le suffixe -iN suit la version de Robolectric.
+robolectric-androidAll = "14-robolectric-10818077-i7"
+# Jar Android 10 (API 29, notre minSdk) : tests des chemins propres aux anciennes versions.
+robolectric-androidAll-q = "10-robolectric-5803371-i7"
 junit4 = "4.13.2"
 junitBom = "6.1.3"
 ktlintGradle = "14.2.0"
@@ -13,7 +19,15 @@ detekt = "1.23.8"
 
 [libraries]
 # AndroidX
-androidx-activity = { module = "androidx.activity:activity", version.ref = "androidxActivity" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+
+# Jetpack Compose : versions alignées par la BOM, d'où l'absence de version.ref
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 
 # Injection de dépendances
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
@@ -24,11 +38,15 @@ junit4 = { module = "junit:junit", version.ref = "junit4" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junitBom" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-androidAll = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-androidAll" }
+robolectric-androidAll-q = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-androidAll-q" }
 
 # Plugins Gradle utilisés par build-logic
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 ksp-gradlePlugin = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
+compose-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 hilt-gradlePlugin = { module = "com.google.dagger:hilt-android-gradle-plugin", version.ref = "hilt" }
 ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlintGradle" }
 detekt-gradlePlugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
@@ -37,6 +55,7 @@ detekt-gradlePlugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plug
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
@@ -47,4 +66,6 @@ tapshot-android-application = { id = "tapshot.android.application" }
 tapshot-android-library = { id = "tapshot.android.library" }
 tapshot-jvm-library = { id = "tapshot.jvm.library" }
 tapshot-android-hilt = { id = "tapshot.android.hilt" }
+tapshot-android-compose = { id = "tapshot.android.compose" }
+tapshot-android-robolectric = { id = "tapshot.android.robolectric" }
 tapshot-quality = { id = "tapshot.quality" }

@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
  */
 internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     commonExtension.compileSdk = ProjectConfig.COMPILE_SDK
+    commonExtension.compileSdkMinor = ProjectConfig.COMPILE_SDK_MINOR
     commonExtension.defaultConfig.minSdk = ProjectConfig.MIN_SDK
     commonExtension.defaultConfig.testInstrumentationRunner = ProjectConfig.TEST_INSTRUMENTATION_RUNNER
     configureKotlinToolchain()

@@ -2,6 +2,8 @@
 plugins {
     alias(libs.plugins.tapshot.android.application)
     alias(libs.plugins.tapshot.android.hilt)
+    alias(libs.plugins.tapshot.android.compose)
+    alias(libs.plugins.tapshot.android.robolectric)
 }
 
 android {
@@ -27,7 +29,9 @@ dependencies {
     // :data n'est utilisé que pour le câblage DI (règle vérifiée par le test d'architecture, TS-6).
     implementation(project(":data"))
 
-    implementation(libs.androidx.activity)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
 
     testImplementation(libs.junit4)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 }

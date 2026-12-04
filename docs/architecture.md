@@ -30,7 +30,7 @@ Règles :
 
 | Module | Type | Package | Rôle |
 |---|---|---|---|
-| `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité) |
+| `:app` | Application Android | `fr.babeuloula.tapshot` | `TapShotApplication` (racine Hilt), `MainActivity` (seule activité, Compose d'un bord à l'autre), `ui/theme` (`TapShotTheme`), `ui/TapShotApp` (racine de l'interface) |
 | `:data` | Bibliothèque Android | `fr.babeuloula.tapshot.data` | Implémentations Android des ports (à venir, epic 3) |
 | `:domain` | Kotlin JVM | `fr.babeuloula.tapshot.domain` | Détection et règles métier (à venir, epic 2) |
 
@@ -45,9 +45,11 @@ Règles :
 | `tapshot.android.library` | AGP bibliothèque, mêmes réglages |
 | `tapshot.jvm.library` | Kotlin JVM, tests JUnit Platform, qualité |
 | `tapshot.android.hilt` | KSP (une tâche à la fois, ADR 0002) + Hilt et son processeur |
+| `tapshot.android.compose` | Compilateur Compose, BOM Compose, aperçus (outillage en debug seulement) |
+| `tapshot.android.robolectric` | Robolectric hors ligne, jars Android des API 34 et 29 résolus par Gradle (ADR 0004) |
 | `tapshot.quality` | ktlint + detekt + tâche `quality` (appliqué d'office) |
 
-- SDK : `minSdk` 29 (Android 10, SPEC §16), `compileSdk` et `targetSdk` 37 (Android 17, dernière stable).
+- SDK : `minSdk` 29 (Android 10, SPEC §16), `compileSdk` 37.2 (Android 17 QPR2, dernière stable, exigée par la BOM Compose) et `targetSdk` 37.
 
 ## 4. Bibliothèques et versions
 
@@ -59,8 +61,18 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Kotlin | 2.4.21 | Langage ; 2.5 attend une version de Hilt qui lit ses métadonnées (ADR 0001) |
 | KSP | 2.3.15 | Processeur d'annotations de Hilt, plus rapide que kapt |
 | Hilt | 2.61 | Injection de dépendances (SPEC §5.6) |
-| AndroidX Activity | 1.13.0 | `ComponentActivity`, socle de l'activité Compose |
+| AndroidX Activity Compose | 1.13.0 | `setContent` et `enableEdgeToEdge` de l'activité unique |
+| Compose BOM | 2026.12.00 | Aligne les versions de Compose (UI, Material 3, tests) |
+| Compose Material 3 | (BOM) | Composants et thème Material 3 (SPEC §8) |
+| Compose UI Test | (BOM) | Tests d'interface Compose sous Robolectric |
+| Robolectric | 4.18.1 | Framework Android simulé sur la JVM pour les tests (ADR 0004) |
 | JUnit 4 | 4.13.2 | Tests des modules Android |
 | JUnit (BOM) | 6.1.3 | JUnit Jupiter pour `:domain` et `build-logic` |
 | ktlint-gradle / ktlint | 14.2.0 / 1.8.0 | Format du code, bloquant |
 | detekt | 1.23.8 | Analyse statique, bloquante ; dernière stable |
+
+## 5. Interface
+
+- **Thème** : `TapShotTheme` (`ui/theme/Theme.kt`) fournit couleurs, typographie et formes à `MaterialTheme`. Couleurs dynamiques (Material You) à partir d'Android 12 ; avant, ou quand elles sont désactivées, palette de repli complète générée par Material Theme Builder (`Color.kt`, provisoire jusqu'au design). Clair ou sombre selon le système.
+- **Fenêtre** : `MainActivity` appelle `enableEdgeToEdge()` : l'application se dessine sous les barres système transparentes, les marges (insets) sont appliquées par le `Scaffold`. Le thème de la fenêtre (`Theme.TapShot`) n'est visible qu'avant le premier rendu Compose.
+- **Retour prédictif** : `android:enableOnBackInvokedCallback="true"` dans le manifeste (Android 13 à 15 ; actif d'office ensuite).
