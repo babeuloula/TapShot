@@ -3,6 +3,7 @@ package fr.babeuloula.tapshot.ui.activation
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 
 /**
@@ -18,5 +19,12 @@ internal fun Context.openSystemSettings(
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
         startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
+
+/** Ouvre la fiche de l'application dans les réglages, d'où l'on autorise les paramètres restreints. */
+internal fun Context.openAppDetails() {
+    openSystemSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) {
+        data = Uri.fromParts("package", packageName, null)
     }
 }

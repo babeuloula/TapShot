@@ -16,4 +16,12 @@
     <string name="activation_steps">Dans les réglages d\'accessibilité, ouvrez « Applications installées » (ou « Applications téléchargées »), choisissez TapShot et activez-le, puis revenez dans TapShot : il passera seul à la suite.</string>
     <string name="activation_stopped">Le service est activé mais Android l\'a arrêté : désactivez-le puis réactivez-le.</string>
     <string name="activation_open_settings">Ouvrir les réglages d\'accessibilité</string>
+    <string name="activation_restricted_title">Android 13 et plus : autorisez les paramètres restreints</string>
+    <string name="activation_restricted_why">Si TapShot n\'a pas été installé depuis un store, Android le grise dans les réglages d\'accessibilité tant que vous ne l\'y autorisez pas :</string>
+    <string name="activation_restricted_step_try">Essayez une fois d\'activer TapShot dans les réglages d\'accessibilité : Android refuse et affiche « Paramètre restreint ».</string>
+    <string name="activation_restricted_step_app_info">Ouvrez les infos de l\'appli TapShot (bouton ci-dessous).</string>
+    <string name="activation_restricted_step_menu">Touchez le menu ⋮ en haut à droite.</string>
+    <string name="activation_restricted_step_allow">Choisissez « Autoriser les paramètres restreints » et confirmez, puis activez TapShot.</string>
+    <string name="activation_step_number">%1$d.</string>
+    <string name="activation_open_app_details">Ouvrir les infos de l\'appli TapShot</string>
 </resources>

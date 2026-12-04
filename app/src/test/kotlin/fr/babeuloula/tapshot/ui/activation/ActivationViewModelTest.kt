@@ -74,6 +74,22 @@ class ActivationViewModelTest {
         }
 
     @Test
+    fun `opens the app info`() =
+        runTest {
+            val effects = mutableListOf<ActivationEffect>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.uiEffects.collect {
+                    effects +=
+                        it
+                }
+            }
+
+            viewModel.onEvent(ActivationEvent.OpenAppDetails)
+
+            assertEquals(listOf(ActivationEffect.OpenAppDetails), effects)
+        }
+
+    @Test
     fun `reads the state again when coming back from the settings`() {
         viewModel.onEvent(ActivationEvent.Resumed)
 

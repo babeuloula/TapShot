@@ -20,4 +20,12 @@
     <string name="activation_steps">In the accessibility settings, open “Installed apps” (or “Downloaded apps”), choose TapShot and turn it on, then come back to TapShot: it will move on by itself.</string>
     <string name="activation_stopped">The service is turned on but Android has stopped it: turn it off and on again.</string>
     <string name="activation_open_settings">Open the accessibility settings</string>
+    <string name="activation_restricted_title">Android 13 and later: allow restricted settings</string>
+    <string name="activation_restricted_why">If TapShot was not installed from a store, Android greys it out in the accessibility settings until you allow it:</string>
+    <string name="activation_restricted_step_try">Try once to turn TapShot on in the accessibility settings: Android refuses and shows “Restricted setting”.</string>
+    <string name="activation_restricted_step_app_info">Open the TapShot app info (button below).</string>
+    <string name="activation_restricted_step_menu">Tap the ⋮ menu at the top right.</string>
+    <string name="activation_restricted_step_allow">Choose “Allow restricted settings” and confirm, then turn TapShot on.</string>
+    <string name="activation_step_number">%1$d.</string>
+    <string name="activation_open_app_details">Open the TapShot app info</string>
 </resources>
