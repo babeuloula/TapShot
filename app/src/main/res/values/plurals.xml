@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        Nombre de taps du geste (SPEC §3.3, §9) : jamais de concaténation, toujours getQuantityString
+        (pluralStringResource en Compose). Utilisé par le choix 2 ou 3 taps de l'écran principal (epic 8) ;
+        d'ici là, seuls les tests le lisent.
+    -->
+    <plurals name="tap_count" tools:ignore="UnusedResources">
+        <item quantity="one">%d tap</item>
+        <item quantity="other">%d taps</item>
+    </plurals>
+</resources>
