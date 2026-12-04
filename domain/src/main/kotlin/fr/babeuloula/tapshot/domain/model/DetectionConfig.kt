@@ -27,7 +27,8 @@ import kotlin.time.Duration.Companion.seconds
  * @property quietFactor le signal de [quietWindow] doit rester sous [noiseFloor] × ce facteur.
  * @property cooldown période après un geste pendant laquelle rien n'est détecté.
  * @property highPassCutoffHz fréquence de coupure du filtre passe-haut qui retire la gravité.
- * @property backTapSign signe du premier pic sur l'axe Z pour un tap au dos (+1 : vers l'utilisateur).
+ * @property backTapSign signe du premier pic sur l'axe Z pour un tap au dos : +1, vers l'utilisateur
+ * (sens « dos » tranché au SPEC §16, figé par l'ADR 0017).
  * @property flatGravity gravité minimale sur l'axe Z pour un téléphone posé à plat, en m/s².
  * @property stillnessWindow fenêtre sur laquelle le téléphone doit être immobile pour être « posé ».
  * @property maxStillRotation rotation médiane maximale d'un téléphone posé, en rad/s.

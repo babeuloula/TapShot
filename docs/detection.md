@@ -23,7 +23,7 @@ Un **choc** commence quand |Z filtré| dépasse la moitié du seuil et finit qua
 | Amplitude | pic \|Z\| ≥ seuil × sensibilité | seuil 3 m/s² sans calibration |
 | Netteté | montée (début → pic) ≤ … et retour (pic → sous la moitié du seuil) ≤ … | 20 ms et 40 ms |
 | Dominance de Z | pic Z ≥ k × max(pic X, pic Y) | k = 2 |
-| Sens | première excursion du côté d'un choc au dos | Z positif (`backTapSign = +1`) |
+| Sens | première excursion du côté d'un choc au dos | Z positif (`backTapSign = +1`, figé par l'ADR 0017) |
 | Gyroscope calme | norme ≤ … de 50 ms avant le choc jusqu'à sa fin ; sauté sans gyroscope | 1,5 rad/s |
 | Période réfractaire | après tout choc qui atteint le seuil, retenu ou non | 80 ms |
 
@@ -100,8 +100,11 @@ Aujourd'hui, une trace **synthétique** par scénario (`synthetic-*.csv`, régé
 
 ## 9. Valeurs de départ et ajustements
 
-Toutes les valeurs vivent dans `DetectionConfig` (`domain/model`). Ce sont des valeurs de départ : elles seront ajustées sur des traces réelles (epic 4).
+Toutes les valeurs vivent dans `DetectionConfig` (`domain/model`). Ce sont des valeurs de départ : elles seront ajustées sur les traces réelles du téléphone de Jérémy (TS-16, ADR 0017).
+
+**Fréquence** : 200 Hz, le plafond sans permission ; `HIGH_SAMPLING_RATE_SENSORS` n'est pas demandée. L'émulateur ne livre que 100 Hz : il ne sert pas à juger la détection.
 
 | Date | Valeur | Avant → après | ADR |
 |---|---|---|---|
 | 2026-12-04 | Coupure du filtre passe-haut | 5 Hz → 2 Hz | 0009 |
+| 2026-12-04 | Sens du choc au dos | figé à Z positif ; 200 Hz sans `HIGH_SAMPLING_RATE_SENSORS` ; seuils inchangés en attendant les traces réelles | 0017 |

@@ -86,4 +86,4 @@ python3 -m unittest discover -s scripts   # tests des scripts de la CI, lancés 
 - Epic 1 « Squelette & outillage » : TS-1 mergé (PR #1), TS-2 mergé (PR #2), TS-3 mergé (PR #3), TS-4 mergé (PR #4), TS-5 mergé (PR #5), TS-6 mergé (PR #6). Epic 1 terminé.
 - Epic 2 « Détection » : TS-7 mergé (PR #7), TS-8 mergé (PR #8), TS-9 mergé (PR #9), TS-10 mergé (PR #10). Epic 2 terminé.
 - Epic 3 « Capteurs & données » : TS-11 mergé (PR #11), TS-12 mergé (PR #12), TS-13 mergé (PR #13). Epic 3 terminé.
-- Epic 4 « Traces & rejeu » : TS-14 mergé (PR #14), TS-15 en cours.
+- Epic 4 « Traces & rejeu » : TS-14 mergé (PR #14), TS-15 mergé (PR #15), TS-16 partiel (PR #16 : sens du choc et 200 Hz, ADR 0017) : l'ajustement des seuils attend les traces réelles de Jérémy.
