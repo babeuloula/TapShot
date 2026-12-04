@@ -19,6 +19,7 @@
     <string name="setting_gate_pocket">Quand le téléphone est dans une poche</string>
     <string name="setting_gate_flat">Quand le téléphone est posé à plat</string>
     <string name="setting_gate_lock_screen">Quand l\'écran est verrouillé</string>
+    <string name="setting_gate_unavailable">Indisponible sur cet appareil : il n\'a pas de capteur de proximité.</string>
     <string name="activation_title">Activez le service TapShot</string>
     <string name="activation_why">Android ne laisse une application prendre une capture d\'écran que par un service d\'accessibilité. TapShot en a besoin, et ne s\'en sert pour rien d\'autre.</string>
     <string name="activation_promises_title">Ce que TapShot ne fait jamais</string>

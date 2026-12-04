@@ -1,11 +1,14 @@
 package fr.babeuloula.tapshot.ui.home
 
 import fr.babeuloula.tapshot.MainDispatcherRule
+import fr.babeuloula.tapshot.domain.fixtures.FakeSensorStream
 import fr.babeuloula.tapshot.domain.fixtures.FakeServiceStatusRepository
 import fr.babeuloula.tapshot.domain.fixtures.FakeSettingsRepository
+import fr.babeuloula.tapshot.domain.gate.allGates
 import fr.babeuloula.tapshot.domain.model.CalibrationResult
 import fr.babeuloula.tapshot.domain.model.GateId
 import fr.babeuloula.tapshot.domain.model.Sensitivity
+import fr.babeuloula.tapshot.domain.model.SensorType
 import fr.babeuloula.tapshot.domain.model.ServiceState
 import fr.babeuloula.tapshot.domain.model.TapCount
 import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
@@ -15,6 +18,7 @@ import fr.babeuloula.tapshot.domain.usecase.SetEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetGateEnabled
 import fr.babeuloula.tapshot.domain.usecase.SetSensitivity
 import fr.babeuloula.tapshot.domain.usecase.SetTapCount
+import fr.babeuloula.tapshot.domain.usecase.UnavailableGates
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -34,6 +38,7 @@ class HomeViewModelTest {
 
     private val repository = FakeServiceStatusRepository()
     private val settings = FakeSettingsRepository()
+    private val sensors = FakeSensorStream()
     private val viewModel by lazy {
         HomeViewModel(
             ObserveServiceState(repository),
@@ -45,6 +50,7 @@ class HomeViewModelTest {
                 SetSensitivity(settings),
                 SetGateEnabled(settings),
             ),
+            UnavailableGates(allGates(), sensors),
         )
     }
 
@@ -124,6 +130,15 @@ class HomeViewModelTest {
 
             viewModel.onEvent(HomeEvent.ChangeGate(GateId.IN_CALL, enabled = true))
             assertEquals(GateId.entries.toSet(), viewModel.uiState.value!!.enabledGates)
+        }
+
+    @Test
+    fun `says which gates this device cannot use`() =
+        runTest {
+            sensors.sensors = setOf(SensorType.ACCELEROMETER, SensorType.GYROSCOPE)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+            assertEquals(setOf(GateId.POCKET), viewModel.uiState.value!!.unavailableGates)
         }
 
     @Test
