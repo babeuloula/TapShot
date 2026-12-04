@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import fr.babeuloula.tapshot.domain.gate.GateKeeper
 import fr.babeuloula.tapshot.domain.port.BatteryOptimizationStatus
 import fr.babeuloula.tapshot.domain.port.SensorStream
 import fr.babeuloula.tapshot.domain.port.ServiceStatusRepository
@@ -18,6 +19,7 @@ import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
 import fr.babeuloula.tapshot.domain.usecase.RunCalibration
 import fr.babeuloula.tapshot.domain.usecase.SaveCalibration
+import fr.babeuloula.tapshot.domain.usecase.TryGesture
 import kotlinx.coroutines.CoroutineDispatcher
 import java.time.Clock
 
@@ -50,6 +52,14 @@ object DomainModule {
         clock: Clock,
         @DefaultDispatcher dispatcher: CoroutineDispatcher,
     ) = RunCalibration(sensors, CalibrationCalculator(clock), dispatcher)
+
+    @Provides
+    fun provideTryGesture(
+        settings: SettingsRepository,
+        sensors: SensorStream,
+        gateKeeper: GateKeeper,
+        @DefaultDispatcher dispatcher: CoroutineDispatcher,
+    ) = TryGesture(settings, sensors, gateKeeper, dispatcher)
 
     @Provides
     fun provideCompleteOnboarding(repository: SettingsRepository) = CompleteOnboarding(repository)

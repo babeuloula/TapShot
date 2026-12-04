@@ -29,4 +29,9 @@
         <item quantity="one">%1$d complete gesture out of the %2$d needed. Tap more firmly, with the same rhythm each time.</item>
         <item quantity="other">%1$d complete gestures out of the %2$d needed. Tap more firmly, with the same rhythm each time.</item>
     </plurals>
+    <!-- Zone de test (SPEC §4.5). -->
+    <plurals name="test_zone_recognized_count">
+        <item quantity="one">%d gesture recognized</item>
+        <item quantity="other">%d gestures recognized</item>
+    </plurals>
 </resources>
