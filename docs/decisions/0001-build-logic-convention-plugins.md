@@ -20,4 +20,5 @@ TS-1 demande trois modules (`:app`, `:data`, `:domain`), un version catalog, des
 ## Conséquences
 - Un nouveau module s'écrit en quelques lignes ; un réglage commun se change à un seul endroit.
 - Passer à Kotlin 2.5 dès qu'une version de Hilt le supporte (le build de `:app` le dira immédiatement).
+- Avec Gradle 9.9, detekt 1.23 et ktlint-gradle déclenchent deux avertissements de dépréciation internes (`ReportingExtension.file`, `Configuration.setVisible`), relevés par la CI sans bloquer (ADR 0003). Ils viennent des plugins, pas de notre code : à surveiller avant Gradle 10.
 - Les conventions Compose et Robolectric arrivent avec les tickets qui en ont besoin (TS-3), comme nouveaux plugins de `build-logic`.
