@@ -114,6 +114,7 @@ La proximité et la posture (à plat et immobile) se lisent dans le flux des cap
 |---|---|
 | `HighPassFilter` | Retire la gravité de l'accéléromètre (coupure 2 Hz, coefficient d'après l'écart réel des horodatages) |
 | `TapCandidateDetector` | Repère les chocs qui remplissent les critères d'un tap (SPEC §3.2, ADR 0009) et mesure l'énergie qui les précède |
+| `TapSequenceRecognizer` | Reconnaît N taps bien espacés après un moment de calme, puis observe un cooldown (SPEC §3.3, ADR 0010) |
 | `SignalWindow` | Historique glissant de valeurs horodatées, sans allocation par échantillon |
 
 L'algorithme et ses seuils sont détaillés dans [detection.md](detection.md).
