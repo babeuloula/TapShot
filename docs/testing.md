@@ -1,0 +1,38 @@
+# Tests
+
+> Document vivant : il décrit les tests **actuels** du dépôt et leur écart avec la SPEC §11. Il est mis à jour dans chaque PR qui ajoute un type de test, un outil ou une commande.
+
+## 1. Principes
+
+- **Chaque ticket est livré avec ses tests.** Rien n'est terminé sans tests verts, en local comme en CI.
+- **Sur la JVM d'abord** : les tests unitaires tournent sans émulateur.
+- **Noms en anglais, qui décrivent le comportement** : `` `ignores a tap that comes before the minimum gap` ``. Commentaires et KDoc en français ; detekt exige une KDoc sur toute l'API publique du code de production (`UndocumentedPublic*`).
+- **Un test qui ne peut pas échouer ne sert à rien.** Quand un test s'appuie sur un outil maison, cet outil est lui-même testé sur des cas qui contiennent volontairement des erreurs.
+- Le temps (`Clock`) et la concurrence sont injectés, jamais appelés en statique, pour rester testables.
+
+## 2. Commandes
+
+Prérequis : JDK 17 (`export JAVA_HOME=/opt/homebrew/opt/openjdk@17` sur la machine de Jérémy).
+
+```bash
+./gradlew test                                   # tous les tests : modules et conventions build-logic
+./gradlew test quality assembleDebug             # ce que doit faire passer chaque commit
+./gradlew :domain:test                           # un seul module JVM
+./gradlew :app:testDebugUnitTest                 # tests de :app (variante debug)
+./gradlew :app:testDebugUnitTest --tests '*MainActivityTest'   # une classe
+```
+
+Rapports : `<module>/build/reports/tests/<tâche>/index.html` (HTML lisible) et `<module>/build/test-results/` (XML JUnit).
+
+## 3. Outils par module
+
+| Module | Outils |
+|---|---|
+| `:domain` | JUnit Jupiter (JUnit 6) |
+| `:data`, `:app` | JUnit 4 |
+| `build-logic` | JUnit Jupiter + `ProjectBuilder` de Gradle (un projet de test par convention, catalogue `libs` simulé par `FakeVersionCatalogs`) |
+
+## 4. Ce qui est testé aujourd'hui
+
+- **Conventions Gradle** (`build-logic`) : SDK et JVM appliqués, KSP sans kapt et une tâche à la fois, ktlint et detekt bloquants et appliqués d'office, Lint bloquant avec `MissingTranslation` en erreur.
+- **Squelette** : `:domain` n'a pas Android sur son classpath, `:data` l'a ; `MainActivity` est une `ComponentActivity` et `TapShotApplication` la racine Hilt.

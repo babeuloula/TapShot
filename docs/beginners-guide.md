@@ -1,0 +1,131 @@
+# Guide pour les néophytes
+
+Ce guide explique, sans prérequis, les outils et le vocabulaire du projet, puis le rôle de chaque dossier. Pour le détail technique, voir [architecture.md](architecture.md).
+
+## 1. Le vocabulaire
+
+### Android
+Le système d'exploitation des téléphones Google, Samsung, etc. Une application Android est distribuée sous forme de fichier **APK** qu'on installe sur le téléphone. TapShot est publiée sur GitHub (et plus tard F-Droid), pas sur le Play Store.
+
+### Kotlin
+Le **langage de programmation** dans lequel l'application est écrite. Google le recommande pour Android. Il est moderne, concis, et évite beaucoup d'erreurs classiques, par exemple les valeurs `null` inattendues. Les fichiers Kotlin se terminent par `.kt`. Le code Kotlin est compilé pour la **JVM** (Java Virtual Machine), le même environnement d'exécution que Java.
+
+### JDK (Java Development Kit)
+Les outils qui compilent et exécutent du code pour la JVM. Il faut un JDK installé pour construire le projet. Nous utilisons la version 17.
+
+### Android SDK et niveaux d'API
+Le **SDK** (Software Development Kit) Android contient les bibliothèques du système et les outils pour construire une application. Chaque version d'Android a un numéro d'**API** : Android 10 = API 29, Android 13 = API 33, Android 17 = API 37.
+- `minSdk = 29` : l'application ne s'installe pas sur une version plus ancienne qu'Android 10.
+- `targetSdk = 37` : l'application déclare être testée pour Android 17 et en adopte les comportements.
+- `compileSdk = 37` : la version du SDK utilisée pour compiler.
+
+### Gradle
+L'outil de **construction** (« build ») du projet. Il télécharge les bibliothèques, compile le code, lance les tests et produit l'APK. On le pilote avec des **tâches**, par exemple :
+- `./gradlew test` lance les tests ;
+- `./gradlew assembleDebug` produit l'APK de développement.
+
+Les fichiers de configuration Gradle sont écrits en Kotlin et se terminent par `.gradle.kts`.
+
+### Gradle Wrapper (`gradlew`)
+Un petit script fourni dans le dépôt. Il télécharge automatiquement **la bonne version de Gradle**, et vérifie qu'elle n'a pas été altérée (somme de contrôle), ce qui évite à chacun de l'installer. On utilise toujours `./gradlew` (ou `gradlew.bat` sous Windows), jamais un `gradle` installé à la main.
+
+### Android Gradle Plugin (AGP)
+L'extension de Gradle, maintenue par Google, qui sait construire une application Android : gestion des ressources, du manifeste, de l'APK, etc.
+
+### Module
+Un sous-projet Gradle, avec son propre code et sa propre configuration. Découper en modules impose des frontières : un module ne peut utiliser que les modules dont il dépend explicitement. TapShot a trois modules : `app`, `data` et `domain` (voir plus bas).
+
+### Version catalog (`libs.versions.toml`)
+Un fichier unique qui liste toutes les bibliothèques et leurs versions. Les modules y font référence (`libs.junit4`) au lieu de répéter les numéros de version partout.
+
+### Plugin de convention (`build-logic/`)
+Un plugin Gradle propre au projet, qui regroupe les réglages communs à plusieurs modules : version d'Android visée, version de Java, outils de qualité. Au lieu de recopier ces réglages dans chaque module, celui-ci applique simplement `tapshot.android.library` (ou `tapshot.android.application`, ou `tapshot.jvm.library`). Pour changer un réglage partout, on le modifie à un seul endroit : `build-logic/.../ProjectConfig.kt`.
+
+### Manifeste (`AndroidManifest.xml`)
+La carte d'identité de l'application pour Android : son nom, ses écrans (« activités »), ses services et les **permissions** demandées. TapShot ne demande que la vibration : ni Internet, ni téléphone, ni notifications.
+
+### Ressources (`res/`)
+Tout ce qui n'est pas du code : textes traduits (`strings.xml`), icônes, couleurs, etc. `values/` contient la version par défaut (anglais) et `values-fr/` la traduction française. Android choisit automatiquement selon la langue du téléphone.
+
+### Activity
+Un « écran » au sens Android, et le point d'entrée de l'interface. TapShot n'en a qu'une (`MainActivity`) ; les différents écrans sont dessinés en Compose à l'intérieur.
+
+### Hilt (injection de dépendances)
+Une classe a souvent besoin d'autres objets pour travailler : une horloge, la source des capteurs… Plutôt que de les créer elle-même, elle les reçoit dans son constructeur. **Hilt** se charge de fabriquer ces objets et de les lui fournir. Avantage : dans un test, on peut lui donner une fausse horloge ou de faux capteurs.
+- `@HiltAndroidApp` sur `TapShotApplication` démarre Hilt au lancement de l'application.
+
+### KSP
+Un outil qui lit les annotations du code (comme `@Inject`) pendant la compilation et génère du code Kotlin. Hilt s'en sert pour écrire automatiquement le code d'assemblage. Il remplace l'ancien outil, **kapt**, plus lent.
+
+### Outils de qualité : ktlint, detekt, Android Lint
+Trois « relecteurs automatiques », qui font échouer le build au moindre problème :
+- **ktlint** vérifie la **mise en forme** (espaces, indentation, ordre des imports). Les règles sont dans `.editorconfig`. `./gradlew ktlintFormat` corrige tout seul la plupart des problèmes.
+- **detekt** cherche les **mauvaises pratiques** : fonction trop longue ou trop complexe, code inutilisé, « nombre magique » sans nom, classe publique sans documentation… Ses réglages sont dans `config/detekt/detekt.yml`.
+- **Android Lint** connaît Android : ressource manquante, API trop récente pour le téléphone, **traduction manquante**. Une chaîne présente en anglais mais pas en français fait échouer le build.
+
+Une seule commande lance les trois : `./gradlew quality`.
+
+### Tests unitaires
+Du code qui vérifie automatiquement que le code fonctionne. Ils se trouvent dans `src/test/` et se lancent avec `./gradlew test`, sans téléphone ni émulateur. Le détail est dans [`docs/testing.md`](testing.md).
+
+### PR (Pull Request)
+Une proposition de modification sur GitHub, vérifiée par la CI avant d'être fusionnée dans la branche principale `main`.
+
+## 2. À quoi servent les dossiers
+
+```
+TapShot/
+├── app/                       Module « application » : ce qui s'installe sur le téléphone
+│   ├── build.gradle.kts       Sa configuration Gradle (identifiant, dépendances)
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml   Carte d'identité de l'application
+│       │   ├── kotlin/               Code Kotlin : TapShotApplication, MainActivity
+│       │   └── res/                  Ressources : textes (values/)
+│       └── test/                     Tests unitaires du module
+├── build-logic/               Plugins de convention : réglages Gradle communs à tous les modules
+│   └── convention/src/
+│       ├── main/kotlin/              Les plugins (Android, JVM, Hilt, qualité) et ProjectConfig (SDK, version de Java)
+│       └── test/kotlin/              Tests qui vérifient que les plugins appliquent les bons réglages
+├── config/detekt/detekt.yml   Réglages de detekt (analyse statique)
+├── data/                      Module « données » : capteurs, réglages enregistrés, état du téléphone
+├── domain/                    Module « domaine » : la détection du geste et les règles métier, en Kotlin pur
+├── docs/                      Documentation (ce guide, l'architecture, les tests, les décisions)
+├── gradle/
+│   ├── libs.versions.toml     Version catalog : toutes les bibliothèques et versions
+│   └── wrapper/               Fichiers du Gradle Wrapper (ne pas modifier à la main)
+├── .editorconfig              Règles de mise en forme partagées par l'éditeur et ktlint
+├── build.gradle.kts           Configuration Gradle du projet racine (déclaration des plugins)
+├── settings.gradle.kts        Liste des modules, des dépôts de bibliothèques et inclusion de build-logic
+├── gradle.properties          Réglages de Gradle (mémoire, cache…)
+├── gradlew, gradlew.bat       Scripts du Gradle Wrapper (macOS/Linux et Windows)
+├── local.properties           Chemin du SDK Android sur ta machine (non versionné)
+├── README.md                  Présentation du projet
+├── CLAUDE.md                  Règles et commandes pour Claude Code et les contributeurs
+└── SPEC.md                    La spécification du projet
+```
+
+Les dossiers `build/` et `.gradle/`, créés automatiquement à la construction, ne sont pas versionnés. On peut les supprimer sans risque.
+
+### Pourquoi trois modules ?
+Une analogie avec un restaurant :
+- **`domain`, la recette** : elle décrit *quoi* faire (« reconnaître trois chocs brefs au dos du téléphone », « ignorer le geste pendant un appel ») sans savoir dans quelle cuisine elle est préparée. C'est du Kotlin pur, testable très rapidement sur des signaux simulés, et il ne dépend de rien.
+- **`data`, la cuisine et le garde-manger** : il sait *comment* aller chercher les ingrédients, c'est-à-dire lire les capteurs du téléphone et enregistrer les réglages.
+- **`app`, la salle** : ce que voit l'utilisateur (les écrans, la tuile) et le service qui prend la capture. C'est aussi là que tout est assemblé.
+
+Comme la recette ne dépend pas de la cuisine, on peut rejouer des enregistrements de capteurs dans la détection, sans téléphone, pour vérifier qu'elle reconnaît bien le geste.
+
+## 3. Lancer le projet
+
+1. Installer [Android Studio](https://developer.android.com/studio). Il fournit le SDK Android.
+2. Ouvrir le dossier du projet dans Android Studio. Il synchronise Gradle tout seul.
+3. En ligne de commande, avec un JDK 17 :
+
+```bash
+./gradlew test            # lancer les tests
+./gradlew quality         # vérifier le format et la qualité (ktlint, detekt, Android Lint)
+./gradlew ktlintFormat    # corriger automatiquement la mise en forme
+./gradlew assembleDebug   # construire l'APK de développement
+```
+
+L'APK produit se trouve dans `app/build/outputs/apk/debug/app-debug.apk`.

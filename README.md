@@ -1,0 +1,28 @@
+# TapShot
+
+Application Android qui prend une **capture d'écran quand on tape 2 ou 3 fois au dos du téléphone**. Le geste est reconnu par l'accéléromètre et le gyroscope ; la capture passe par un service d'accessibilité volontairement bridé. TapShot ne demande ni Internet, ni le téléphone, ni les notifications : rien ne sort du téléphone.
+
+> Projet en cours de développement (version alpha). La spécification complète est dans [`SPEC.md`](SPEC.md).
+
+## Prérequis
+
+- **JDK 17**. Sur macOS avec Homebrew : `brew install openjdk@17`, puis `export JAVA_HOME=/opt/homebrew/opt/openjdk@17`.
+- **SDK Android** (installé avec [Android Studio](https://developer.android.com/studio)). Le fichier `local.properties`, non commité, indique son emplacement : `sdk.dir=/Users/<vous>/Library/Android/sdk`.
+- Un téléphone sous **Android 10** (API 29) ou plus récent.
+
+Gradle est fourni par le wrapper (`./gradlew`) : rien d'autre à installer.
+
+## Construire
+
+```bash
+./gradlew assembleDebug   # APK de développement dans app/build/outputs/apk/debug/
+./gradlew test quality    # tests et contrôles de qualité
+```
+
+## Documentation
+
+Voir [`docs/`](docs/README.md) : guide pour les néophytes, architecture, tests et décisions (ADR).
+
+## Licence
+
+[Apache 2.0](LICENSE).

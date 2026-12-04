@@ -1,0 +1,68 @@
+# CLAUDE.md — TapShot
+
+> **À maintenir à jour.** Toute PR qui change une commande, une convention, la structure des modules ou le processus de travail met à jour ce fichier dans la même PR.
+
+Application Android (Kotlin + Jetpack Compose) qui prend une capture d'écran quand on tape 2 ou 3 fois au dos du téléphone. Détection par accéléromètre et gyroscope, capture par un service d'accessibilité bridé, aucune permission réseau.
+
+## Sources de vérité
+- `SPEC.md` : la spécification complète, copie de la page Notion « Spécification ». **Elle fait foi**, en particulier le §0 (règles non négociables) et le §16 (points tranchés par Jérémy).
+- `docs/architecture.md` : les modules, le sens des dépendances, les versions et la justification de chaque bibliothèque.
+- `docs/beginners-guide.md` : le guide pour les néophytes (Kotlin, Gradle, Android, rôle de chaque dossier).
+- `docs/testing.md` : la stratégie de tests, les outils par module et les commandes.
+- `docs/decisions/` : les ADR. Toute décision structurante absente de la spec y est écrite au lieu d'être improvisée en silence ; tout ajustement d'un seuil de détection aussi (SPEC §0.8).
+- `README.md` : présentation, installation, activation, permissions et pourquoi.
+
+## Règles permanentes (résumé du SPEC §0)
+- Le code est en anglais. Les commentaires et la KDoc sont en français.
+- Aucune chaîne en dur dans l'UI : `values/strings.xml` en anglais, `values-fr/` en français. `MissingTranslation` est une erreur.
+- `:domain` est du Kotlin JVM pur : ni Android, ni Compose, ni DataStore. Toute la logique de détection y vit. Les dépendances vont toujours **vers** `:domain`.
+- Permissions : seulement `VIBRATE` (plus les permissions de liaison des services). Jamais `INTERNET`, `POST_NOTIFICATIONS`, `READ_PHONE_STATE`, `FOREGROUND_SERVICE`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`.
+- Le service d'accessibilité ne lit jamais l'écran et n'écoute aucun événement.
+- Principes SOLID et KISS, injection par constructeur (Hilt + KSP), aucun singleton statique. `Clock` et dispatchers toujours injectés.
+- Chaque ticket est livré avec ses tests. Rien n'est terminé sans tests verts, en local comme en CI.
+- Aucune nouvelle bibliothèque sans une justification d'une ligne dans `docs/architecture.md`.
+- Versions : vérifier les dernières versions stables sur les sources officielles (Google Maven, Maven Central, services.gradle.org), pas de mémoire.
+
+## Commandes
+Prérequis : JDK 17 et le SDK Android (`local.properties` contient `sdk.dir`, ce fichier n'est pas commité).
+
+```bash
+# En local sur la machine de Jérémy : le JBR d'Android Studio est trop récent, on force le JDK 17
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+
+./gradlew test            # tests unitaires de tous les modules + tests des conventions build-logic
+./gradlew quality         # ktlint + detekt + Android Lint sur tous les modules (bloquant)
+./gradlew ktlintFormat    # corrige automatiquement la mise en forme
+./gradlew assembleDebug   # APK debug dans app/build/outputs/apk/debug/
+./gradlew test quality assembleDebug   # ce que doit faire passer chaque commit
+```
+
+## Structure
+- `:app` : UI, navigation, assemblage DI (modules Hilt dans le package `di`), service d'accessibilité, tuile, point d'entrée Android (`fr.babeuloula.tapshot`). `TapShotApplication` (`@HiltAndroidApp`) et `MainActivity`, seule activité.
+- `:data` : implémentations Android des ports du domaine : capteurs, DataStore, état de l'appareil et de l'écran (`fr.babeuloula.tapshot.data`).
+- `:domain` : Kotlin JVM pur (`fr.babeuloula.tapshot.domain`) : modèles, détection, séquence, calibration, garde-fous, ports, use cases.
+- `build-logic/` (build inclus) : plugins de convention `tapshot.android.application`, `tapshot.android.library`, `tapshot.jvm.library`, `tapshot.android.hilt` (KSP + Hilt, à appliquer après une convention Android) et `tapshot.quality` (ktlint + detekt + tâche `quality`), appliqué d'office par les trois conventions de module (ADR 0001). Les valeurs partagées (SDK, JVM) sont dans `ProjectConfig`. KSP s'applique par `applyKsp()` : ses tâches passent une à une et hors du cache de build (ADR 0002). Un module applique sa convention et ne déclare que ce qui lui est propre (namespace, dépendances).
+- Qualité : style ktlint `ktlint_official` (`.editorconfig`), règles detekt ajustées et justifiées dans `config/detekt/detekt.yml` (dont la KDoc obligatoire sur l'API publique, `UndocumentedPublic*`), Android Lint avec `MissingTranslation` en erreur.
+- Versions : `gradle/libs.versions.toml`, sans aucune version en dur ailleurs. Kotlin reste en 2.4.x tant que Hilt ne lit pas les métadonnées 2.5 (ADR 0001).
+- CI : `.github/workflows/ci.yml`, job « Quality, unit tests and debug build » (`./gradlew test quality assembleDebug`), check obligatoire du ruleset « main: CI required » de `main` (pas de suppression ni de force push, contournement admin possible) : le renommer impose de mettre à jour le ruleset.
+
+## Tests
+- `:domain` : JUnit Jupiter (JUnit 6).
+- Modules Android (`:app`, `:data`) : JUnit 4.
+- Les noms des tests sont en anglais et décrivent le comportement, par exemple `` `ignores a tap that comes before the minimum gap` ``.
+
+## Processus de travail
+1. On travaille un ticket (TS-N) à la fois, dans l'ordre du kanban. Chaque ticket a sa branche `ts-N-description` et sa PR vers `main`.
+2. Avant de commiter, `./gradlew test quality assembleDebug` doit passer.
+3. Les commits suivent Conventional Commits et citent le ticket, par exemple `feat(core): add multi-module skeleton (TS-1)`. Aucune mention d'un outil d'IA, ni co-auteur, ni pied de page, dans les commits, PR et documents.
+4. Chaque PR est assignée à `babeuloula` et porte :
+   - un label `epic: N-nom` ;
+   - un ou plusieurs labels `area: build|ci|quality|app|data|domain|i18n|testing` ;
+   - un label de type : `enhancement`, `bug`, `documentation` ou `accessibility`.
+5. **La CI est maintenue au fil du projet.** Tout nouveau check est ajouté à `.github/workflows/ci.yml` dans la même PR. Une PR n'est prête que si son run CI est vert ; elle est alors mergée en **merge commit** (décision de Jérémy : pas de validation intermédiaire pendant l'alpha).
+6. **La documentation est maintenue au fil du projet.** On met à jour `CLAUDE.md`, `docs/architecture.md`, `docs/beginners-guide.md` et `docs/testing.md` dès qu'un module, un dossier, un outil ou une commande change.
+7. **Suivi Notion** : les tickets vivent dans le kanban Notion « Tickets de développement » (page TapShot). Le `Ticket ID` Notion (TS-N) fait foi pour la numérotation. Le statut avance au fil du travail : « En cours » quand on commence, « En revue » à l'ouverture de la PR (critères d'acceptation cochés), « Terminé » une fois la PR mergée.
+8. Ne rien faire qui dépasse le périmètre du ticket et de l'epic en cours.
+
+## État d'avancement
+- Epic 1 « Squelette & outillage » : TS-1 en cours.
