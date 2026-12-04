@@ -73,6 +73,8 @@ Toutes les versions vivent dans `gradle/libs.versions.toml`. Chaque entrée est 
 | Compose Material 3 | (BOM) | Composants et thème Material 3 (SPEC §8) |
 | Compose UI Test | (BOM) | Tests d'interface Compose sous Robolectric |
 | Lifecycle (ViewModel Compose, Runtime Compose) | 2.11.1 | ViewModels et collecte des états liée au cycle de vie |
+| Navigation Compose | 2.10.2 | Navigation entre les écrans, routes typées (SPEC §5.4) |
+| kotlinx.serialization (core + plugin) | 1.13.0 | Routes de navigation `@Serializable` |
 | Hilt Lifecycle ViewModel Compose | 1.4.0 | ViewModels `@HiltViewModel` dans Compose |
 | Compose UI Test Manifest | (BOM) | Activité hôte des tests d'un écran seul, debug seulement |
 | Robolectric | 4.18.1 | Framework Android simulé sur la JVM pour les tests (ADR 0004) |
@@ -153,6 +155,7 @@ Des interfaces seulement (règle Konsist, ADR 0006), implémentées par `:data` 
 
 | Use case | Rôle |
 |---|---|
+| `CompleteOnboarding` | Note que l'activation a abouti une fois (`onboarding_done`) |
 | `ObserveServiceState`, `RefreshServiceState` | État du service d'accessibilité, relu au retour dans l'application (ADR 0019) |
 | `ObserveSettings`, `SetEnabled`, `SetTapCount`, `SetSensitivity`, `SetHapticEnabled`, `SetGateEnabled`, `SaveCalibration` | Lecture et modification des réglages (SPEC §6) |
 | `RunGestureDetection` | Écoute les capteurs tant que le geste est activé et l'écran allumé, relance la détection à chaque changement de réglage, répond au geste ; renvoie tous les événements (ADR 0011) |
@@ -201,4 +204,4 @@ Android ──lie──► TapShotAccessibilityService ──relaie──► Ges
 
 ## 11. Interface
 
-Une seule activité, `MainActivity` (`@AndroidEntryPoint`). Chaque écran vit dans `ui/<écran>` : un `XxxScreen` sans état (aperçus, tests UI), un `XxxViewModel` (`@HiltViewModel`) qui ne connaît que des use cases (fournis par `di/DomainModule`) et expose un `XxxUiState` immuable, et un `XxxRoute` qui les relie (SPEC §5.4). Aujourd'hui : l'accueil provisoire `ui/home`, qui affiche l'état du service.
+Une seule activité, `MainActivity` (`@AndroidEntryPoint`). Chaque écran vit dans `ui/<écran>` : un `XxxScreen` sans état (aperçus, tests UI), un `XxxViewModel` (`@HiltViewModel`) qui ne connaît que des use cases (fournis par `di/DomainModule`) et expose un `XxxUiState` immuable, et un `XxxRoute` qui les relie (SPEC §5.4). Navigation Compose à routes typées (`ui/navigation`, ADR 0020) : `HomeDestination`, `ActivationDestination`. `AppViewModel` choisit le premier écran une seule fois : l'activation tant qu'elle n'a jamais abouti et que le service ne tourne pas, sinon l'accueil. L'activation (`ui/activation`) ouvre les réglages d'accessibilité et cède la place à l'accueil dès que le service tourne ; l'accueil provisoire (`ui/home`) affiche l'état du service et propose l'activation s'il ne tourne pas.

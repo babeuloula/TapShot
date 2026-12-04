@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
-import fr.babeuloula.tapshot.ui.home.HomeRoute
+import fr.babeuloula.tapshot.ui.TapShotApp
 import fr.babeuloula.tapshot.ui.theme.TapShotTheme
 
 /**
@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             TapShotTheme {
-                HomeRoute()
+                TapShotApp()
             }
         }
     }

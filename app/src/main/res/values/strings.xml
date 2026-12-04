@@ -9,4 +9,15 @@
     <string name="service_state_running">The gesture is active: tap the back of your phone to take a screenshot.</string>
     <string name="service_state_stopped">The TapShot service is turned on but Android has stopped it. Turn it off and on again in the accessibility settings.</string>
     <string name="service_state_disabled">The TapShot service is turned off: turn it on in the accessibility settings so the gesture can work.</string>
+    <string name="home_open_activation">Turn the service on</string>
+    <!-- Parcours d'activation (SPEC §4.1). -->
+    <string name="activation_title">Turn on the TapShot service</string>
+    <string name="activation_why">Android lets an app take a screenshot only through an accessibility service. TapShot needs one, used for nothing else.</string>
+    <string name="activation_promises_title">What TapShot never does</string>
+    <string name="activation_promise_screen">It never reads what is on your screen: the service cannot see it and receives no accessibility event.</string>
+    <string name="activation_promise_network">It has no Internet access: nothing leaves your phone.</string>
+    <string name="activation_promise_permissions">It asks for no other permission than vibration.</string>
+    <string name="activation_steps">In the accessibility settings, open “Installed apps” (or “Downloaded apps”), choose TapShot and turn it on, then come back to TapShot: it will move on by itself.</string>
+    <string name="activation_stopped">The service is turned on but Android has stopped it: turn it off and on again.</string>
+    <string name="activation_open_settings">Open the accessibility settings</string>
 </resources>

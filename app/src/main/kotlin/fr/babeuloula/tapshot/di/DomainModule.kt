@@ -5,7 +5,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.babeuloula.tapshot.domain.port.ServiceStatusRepository
+import fr.babeuloula.tapshot.domain.port.SettingsRepository
+import fr.babeuloula.tapshot.domain.usecase.CompleteOnboarding
 import fr.babeuloula.tapshot.domain.usecase.ObserveServiceState
+import fr.babeuloula.tapshot.domain.usecase.ObserveSettings
 import fr.babeuloula.tapshot.domain.usecase.RefreshServiceState
 
 /** Use cases du domaine utilisés par les écrans, construits sur les ports (le domaine n'a pas d'annotation d'injection). */
@@ -17,4 +20,10 @@ object DomainModule {
 
     @Provides
     fun provideRefreshServiceState(repository: ServiceStatusRepository) = RefreshServiceState(repository)
+
+    @Provides
+    fun provideObserveSettings(repository: SettingsRepository) = ObserveSettings(repository)
+
+    @Provides
+    fun provideCompleteOnboarding(repository: SettingsRepository) = CompleteOnboarding(repository)
 }

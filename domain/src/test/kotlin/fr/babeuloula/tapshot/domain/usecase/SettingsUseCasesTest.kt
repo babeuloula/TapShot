@@ -52,6 +52,14 @@ class SettingsUseCasesTest {
         }
 
     @Test
+    fun `completes the onboarding`() =
+        runTest {
+            CompleteOnboarding(repository)()
+
+            assertEquals(true, repository.settings.value.onboardingDone)
+        }
+
+    @Test
     fun `observes only real changes`() =
         runTest {
             val seen = mutableListOf<Settings>()

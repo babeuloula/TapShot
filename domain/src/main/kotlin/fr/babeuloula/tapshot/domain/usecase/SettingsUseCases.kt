@@ -67,3 +67,11 @@ class SaveCalibration(
     /** Remplace la calibration précédente par [calibration]. */
     suspend operator fun invoke(calibration: CalibrationResult) = repository.saveCalibration(calibration)
 }
+
+/** Note que le parcours d'activation a abouti une fois : le service a tourné (SPEC §4.1, §6). */
+class CompleteOnboarding(
+    private val repository: SettingsRepository,
+) {
+    /** Enregistre la fin du parcours d'activation. */
+    suspend operator fun invoke() = repository.setOnboardingDone()
+}

@@ -1,0 +1,11 @@
+package fr.babeuloula.tapshot.ui.navigation
+
+import kotlinx.serialization.Serializable
+
+/** Accueil : état du geste et réglages (SPEC §4.2). */
+@Serializable
+data object HomeDestination
+
+/** Parcours d'activation du service d'accessibilité (SPEC §4.1). */
+@Serializable
+data object ActivationDestination
